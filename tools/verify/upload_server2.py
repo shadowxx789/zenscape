@@ -21,7 +21,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if u.path != "/upload" or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}\.(wav|json)", name):
             self.send_response(400); self._cors(); self.end_headers(); return
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-        open(OUT + name, "wb").write(body)
+        open(os.path.join(OUT, name), "wb").write(body)
         self.send_response(200); self._cors(); self.end_headers()
         self.wfile.write(b"OK %d" % len(body))
         print("saved", name, len(body), flush=True)
