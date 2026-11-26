@@ -20,7 +20,7 @@ import type { RecentEvent } from '../AudioEngine'
 import type { SchedulerParams } from '../scheduler'
 import { getModePreset } from '../soundscapes'
 import type { Mode } from '../../types'
-import { planSession, type Layer, type SessionPlan, type SoundscapeManifest, type TextureSegment, type QinNote, type BellStrike } from './plan'
+import { planSession, type Layer, type NewLayer, type SessionPlan, type SoundscapeManifest, type TextureSegment, type QinNote, type BellStrike, NEW_LAYERS } from './plan'
 import { presetFor, type Density } from './preset'
 import { newSeed } from './rng'
 import { MaterialPool } from './material'
@@ -41,6 +41,9 @@ const STREAM_LEAD = 60 // 秒：最多提前渲染这么多（控制内存）
 const STREAM_PREROLL = 4
 /** 输出补偿：参考版整体约 -38 LUFS，手机上偏轻；默认主音量下抬 8dB，比例不变 */
 const MAKEUP_DB = 8
+/** 琴远处链的固定参数（C++6 定稿 QIN_FAR：predelay 0.09 / lp 3000；airLp、rt60、干湿在乐谱每个音里） */
+const QIN_PREDELAY = 0.09
+const QIN_LP = 3000
 
 const db = (x: number) => Math.pow(10, x / 20)
 
@@ -54,6 +57,12 @@ type Buffers = {
 
 type Graph = {
   layerGain: Record<Layer, GainNode>
+  /** 一程新层的每类增益（包络见 plan.layerEnvDb） */
+  newLayerGain: Record<NewLayer, GainNode>
+  layersSum: GainNode
+  /** 床层低通（见雾 9k→2.5k 扫暗，接在 bedRev 之后）与新层低通，同吃 plan.lpHz */
+  lpBed: BiquadFilterNode
+  lpLayers: BiquadFilterNode
   bedSum: GainNode
   bedOut: GainNode
   nature: GainNode
@@ -130,6 +139,37 @@ export class SampleEngine {
   readonly streamStats = { fgWall: 0, fgAudio: 0, bgWall: 0, bgAudio: 0, minLead: Infinity, late: 0 }
   /** 素材驻留池：解码结果只从这里进出（按段驻留见 JOURNEY_SPEC §5.1） */
   private readonly pool = new MaterialPool<AudioBuffer>((file) => decode(this.ctx!, file))
+  /** 一程新层 + 第二口钟的驻留素材（按段预取 / 释放；layerBufs 是当前驻留着的解码结果） */
+  private layerBufs = new Map<string, AudioBuffer>()
+  /** 预取提前量：≥ 渲染 lead 60s + 交叉淡化 40s（JOURNEY_SPEC §5.1） */
+  private static readonly LAYER_LEAD = 110
+
+  /** 素材按段驻留：把 [pos, pos+lead] 窗口内要用的素材解码驻留（去重、并发安全） */
+  private async ensureMaterial(pos: number, horizon: number): Promise<void> {
+    const plan = this.plan
+    if (!plan || !plan.residency.length) return
+    const files: string[] = []
+    for (const r of plan.residency) {
+      if (r.from <= horizon && r.to >= pos - 5 && !this.layerBufs.has(r.file)) files.push(r.file)
+    }
+    if (!files.length) return
+    const got = await this.pool.ensure(files)
+    for (const [f, b] of got) if (b) this.layerBufs.set(f, b)
+  }
+
+  /** 段尾淡出后释放：素材只在驻留表里被引用，已排程的节点拿着自己的引用继续响 */
+  private releaseMaterial(pos: number): void {
+    const plan = this.plan
+    if (!plan) return
+    const done: string[] = []
+    for (const r of plan.residency) {
+      if (r.to + 5 < pos && this.layerBufs.has(r.file)) done.push(r.file)
+    }
+    if (!done.length) return
+    this.pool.release(done)
+    for (const f of done) this.layerBufs.delete(f)
+  }
+
   setStreamMode(on: boolean): void {
     this.streamMode = on
   }
@@ -173,6 +213,7 @@ export class SampleEngine {
     g.fade.gain.linearRampToValueAtTime(1, now + (this.offset > 0 ? 1.5 : 0.5))
     this.applyEnvelopes(g, this.plan, this.t0, this.offset)
     this.applyLevels(true)
+    await this.ensureMaterial(this.offset, this.offset + SampleEngine.LAYER_LEAD)
 
     this._playing = true
     this.scheduleUntil(this.offset + LOOKAHEAD)
@@ -226,7 +267,22 @@ export class SampleEngine {
     this.live = []
     if (this.graph) {
       const g = this.graph
-      disconnectAll([...Object.values(g.layerGain), g.bedSum, ...g.bedRev, g.bedOut, g.nature, g.events, g.master, g.shelf, g.limiter, g.fade])
+      disconnectAll([
+        ...Object.values(g.layerGain),
+        ...Object.values(g.newLayerGain),
+        g.layersSum,
+        g.lpBed,
+        g.lpLayers,
+        g.bedSum,
+        ...g.bedRev,
+        g.bedOut,
+        g.nature,
+        g.events,
+        g.master,
+        g.shelf,
+        g.limiter,
+        g.fade,
+      ])
       this.graph = null
     }
     this._playing = false
@@ -239,6 +295,7 @@ export class SampleEngine {
     void this.ctx?.close()
     this.ctx = null
     this.pool.releaseAll()
+    this.layerBufs.clear()
     this.buffers = null
     this.loading = null
   }
@@ -293,7 +350,8 @@ export class SampleEngine {
   triggerEvent(type: 'temple_bell' | 'guqin_harmonic'): void {
     if (!this.ctx || !this.graph || !this.plan || !this.buffers) return
     const when = this.ctx.currentTime + 0.05
-    if (type === 'temple_bell' && this.plan.bells[0]) this.scheduleBell(this.ctx, this.graph, this.plan.bells[0], when)
+    const main = this.plan.bells.find((b) => b.clip < 0) ?? this.plan.bells[0]
+    if (type === 'temple_bell' && main) this.scheduleBell(this.ctx, this.graph, main, when)
     const n = this.plan.phrases[0]?.notes[0]
     if (type === 'guqin_harmonic' && n) this.scheduleQin(this.ctx, this.graph, n, when)
     this.record(type, 0, 0)
@@ -313,9 +371,11 @@ export class SampleEngine {
     const M = await fetchManifest()
     const ctx = new OfflineAudioContext(2, Math.ceil(durSec * sampleRate), sampleRate)
     const buffers = await decodeAll(ctx, M)
+    const layerBufs = await decodeLayerFiles(ctx, M)
     const plan = planSession(seed, durSec, presetFor(mode, density), M)
-    const saved = { b: this.buffers, m: this.manifest, mode: this.mode, density: this.density }
+    const saved = { b: this.buffers, m: this.manifest, mode: this.mode, density: this.density, lb: this.layerBufs }
     this.buffers = buffers
+    this.layerBufs = layerBufs
     this.manifest = M
     this.mode = mode
     this.density = density
@@ -337,6 +397,7 @@ export class SampleEngine {
       return { plan, buffer }
     } finally {
       this.buffers = saved.b
+      this.layerBufs = saved.lb
       this.manifest = saved.m
       this.mode = saved.mode
       this.density = saved.density
@@ -397,6 +458,7 @@ export class SampleEngine {
   unloadMaterial(): void {
     this.stopImmediate()
     this.pool.releaseAll()
+    this.layerBufs.clear()
     this.buffers = null
     this.loading = null
   }
@@ -430,11 +492,17 @@ export class SampleEngine {
     const bedOut = ctx.createGain()
     bedOut.connect(nature)
     const bedSum = ctx.createGain()
+    // 床层低通：混响之后、深静 / 结尾退场之前（Python tv_lowpass 乘在 space 后的 bed 上）
+    const lpBed = ctx.createBiquadFilter()
+    lpBed.type = 'lowpass'
+    lpBed.Q.value = Math.SQRT1_2
+    lpBed.frequency.value = 20000
+    lpBed.connect(bedOut)
     const bedRev = connectTrueStereo(
       ctx,
       bedSum,
       buildSpaceIR(ctx, { rt60: S.rt60, wet: S.wet, dry: S.dry, predelay: S.predelay, lp: S.lp }, this.plan?.bedIrSeed ?? 1, 'stereo'),
-      bedOut,
+      lpBed,
     )
     const layerGain = {
       bamboo: ctx.createGain(),
@@ -442,6 +510,22 @@ export class SampleEngine {
       water: ctx.createGain(),
     } as Record<Layer, GainNode>
     for (const k of Object.keys(layerGain) as Layer[]) layerGain[k].connect(bedSum)
+    // 一程新层：等功率交叉的片段 → 每类增益 → 汇到 layersSum → 低通 → nature。
+    // 新层不走床层混响（Python 里 mix = bed(已混响) + x(干)），但同吃 lpHz 与结尾退场（在 plan.layerEnvDb 里）
+    const layersSum = ctx.createGain()
+    const lpLayers = ctx.createBiquadFilter()
+    lpLayers.type = 'lowpass'
+    lpLayers.Q.value = Math.SQRT1_2
+    lpLayers.frequency.value = 20000
+    layersSum.connect(lpLayers)
+    lpLayers.connect(nature)
+    const newLayerGain = {} as Record<NewLayer, GainNode>
+    for (const cat of NEW_LAYERS) {
+      const g2 = ctx.createGain()
+      g2.gain.value = 0
+      g2.connect(layersSum)
+      newLayerGain[cat] = g2
+    }
 
     if (!offline && this._diagnostics) {
       this._diagnostics.attachProbe('master', master)
@@ -449,7 +533,7 @@ export class SampleEngine {
       this._diagnostics.attachProbe('eventBus', events)
       this._diagnostics.attachProbe('limiter', limiter)
     }
-    return { layerGain, bedSum, bedOut, nature, events, master, shelf, limiter, fade, bedRev }
+    return { layerGain, newLayerGain, layersSum, lpBed, lpLayers, bedSum, bedOut, nature, events, master, shelf, limiter, fade, bedRev }
   }
 
   /** 把各层包络从会话 offset 秒起写成 AudioParam 曲线 */
@@ -469,6 +553,27 @@ export class SampleEngine {
     const out = new Float32Array(len)
     for (let k = 0; k < len; k++) out[k] = db(plan.bedOutDb[i0 + k])
     g.bedOut.gain.setValueCurveAtTime(out, start, dur)
+    this.applyLayerEnvelopes(g, plan, start, i0, len)
+  }
+
+  /** 新层增益 + 低通频率曲线（与 applyEnvelopes 同一段网格） */
+  private applyLayerEnvelopes(g: Graph, plan: SessionPlan, start: number, i0: number, len: number): void {
+    const M = this.manifest!
+    const dur = (len - 1) / plan.ctrlRate
+    for (const cat of NEW_LAYERS) {
+      const clipIdx = plan.layerClips[cat]
+      if (clipIdx === undefined || clipIdx < 0) continue
+      const clips = M.layers?.[cat]?.clips
+      if (!clips) continue
+      const restore = clips[clipIdx]?.gainDb ?? 0
+      const curve = new Float32Array(len)
+      for (let k = 0; k < len; k++) curve[k] = db(plan.layerEnvDb[cat][i0 + k] + restore)
+      g.newLayerGain[cat].gain.setValueCurveAtTime(curve, start, dur)
+    }
+    const lp = new Float32Array(len)
+    for (let k = 0; k < len; k++) lp[k] = Math.min(plan.lpHz[i0 + k], 20000)
+    g.lpBed.frequency.setValueCurveAtTime(lp, start, dur)
+    g.lpLayers.frequency.setValueCurveAtTime(lp, start, dur)
   }
 
   private levels() {
@@ -534,6 +639,8 @@ export class SampleEngine {
       const endF = Math.min(durF, nextF + Math.round(segSec * sr))
       const hidden = document.visibilityState === 'hidden'
       const w0 = performance.now()
+      // 素材按段驻留：这一段（含流式预渲染的提前量）要用的素材先解码驻留，段尾淡出过的释放
+      await this.ensureMaterial(nextF / sr - 5, endF / sr + SampleEngine.LAYER_LEAD)
       const buf = await this.renderSpan(nextF, endF, sr)
       if (this.streamToken !== token) return false
       const wall = (performance.now() - w0) / 1000
@@ -572,6 +679,7 @@ export class SampleEngine {
         this.streamSrcs.push(src)
       }
       nextF = endF
+      this.releaseMaterial(t0 === null ? this.offset : ctx.currentTime - t0)
       return true
     }
 
@@ -603,7 +711,8 @@ export class SampleEngine {
       }
     }
     for (const b of plan.bells) {
-      const end = b.at + B.bell.duration / Math.pow(2, b.cents / 1200) + b.rt60 + 1.5
+      const dur = b.clip < 0 ? B.bell.duration : b.durSec
+      const end = b.at + dur / Math.pow(2, b.cents / 1200) + b.rt60 + 1.5
       if (b.at < a && end > a) from = Math.min(from, b.at)
     }
     // 底层片段：到 a 还在响（含混响尾巴）的，也从它自己的起点渲——中途切入只能近似它的等功率交叉
@@ -654,6 +763,18 @@ export class SampleEngine {
       put(g.layerGain[layer].gain, (i) => db(plan.envDb[layer][i] + restore))
     }
     put(g.bedOut.gain, (i) => db(plan.bedOutDb[i]))
+    // 新层增益 + 低通（与整段版同一套网格；span 版先写 .value 再上曲线，避免与其它事件共享起点）
+    for (const cat of NEW_LAYERS) {
+      const clipIdx = plan.layerClips[cat]
+      if (clipIdx === undefined || clipIdx < 0) continue
+      const clips = M.layers?.[cat]?.clips
+      if (!clips) continue
+      const restore = clips[clipIdx]?.gainDb ?? 0
+      put(g.newLayerGain[cat].gain, (i) => db(plan.layerEnvDb[cat][i] + restore))
+    }
+    const lpCurve = (i: number) => Math.min(plan.lpHz[i], 20000)
+    put(g.lpBed.frequency, lpCurve)
+    put(g.lpLayers.frequency, lpCurve)
   }
 
   // ───────────────────────── 内部：预调度
@@ -662,6 +783,10 @@ export class SampleEngine {
     if (!this.ctx || !this._playing) return
     const pos = this.ctx.currentTime - this.t0
     this.scheduleUntil(pos + LOOKAHEAD)
+    // 素材按段驻留：预取 [pos, pos+lead]，释放段尾淡出过的
+    void this.ensureMaterial(pos, pos + SampleEngine.LAYER_LEAD)
+      .then(() => this.releaseMaterial(pos))
+      .catch(() => undefined)
   }
 
   private scheduleUntil(until: number): void {
@@ -713,7 +838,8 @@ export class SampleEngine {
   }
 
   private scheduleSegment(ctx: BaseAudioContext, g: Graph, s: TextureSegment, when: number, skip = 0): void {
-    const buf = this.buffers![s.layer]
+    const buf = s.file !== undefined ? this.layerBufs.get(s.file) : this.buffers![s.layer as Layer]
+    if (!buf) return // 新层素材还没驻留（预取窗口 100s，正常到不了这里）；下个 tick 再接上
     const src = ctx.createBufferSource()
     src.buffer = buf
     const env = ctx.createGain()
@@ -754,13 +880,12 @@ export class SampleEngine {
     } else {
       src.connect(env)
     }
-    env.connect(g.layerGain[s.layer])
+    env.connect(s.file !== undefined ? g.newLayerGain[s.layer as NewLayer] : g.layerGain[s.layer as Layer])
     src.start(t, s.offset + skip, Math.max(0.01, s.len - skip))
     this.track(nodes, src, 0.2)
   }
 
   private scheduleQin(ctx: BaseAudioContext, g: Graph, n: QinNote, when: number): void {
-    const P = presetFor(this.mode, this.density).qin.far
     const M = this.manifest!
     const src = ctx.createBufferSource()
     src.buffer = this.buffers!.qin[n.clip]
@@ -776,7 +901,7 @@ export class SampleEngine {
     conv.normalize = false
     conv.channelCount = 1
     conv.channelCountMode = 'explicit'
-    conv.buffer = buildSpaceIR(ctx, { rt60: n.rt60, wet: P.wet, dry: P.dry, predelay: P.predelay, lp: P.lp }, n.irSeed, 'mono')
+    conv.buffer = buildSpaceIR(ctx, { rt60: n.rt60, wet: n.wet, dry: n.dry, predelay: QIN_PREDELAY, lp: QIN_LP }, n.irSeed, 'mono')
     const gain = ctx.createGain()
     // Python place()：单声道 × cos/sin × √2 → 居中时每声道等于原电平
     gain.gain.value = db(n.gainDb + M.qin.clips[n.clip].gainDb) * Math.SQRT2
@@ -795,8 +920,43 @@ export class SampleEngine {
   }
 
   private scheduleBell(ctx: BaseAudioContext, g: Graph, b: BellStrike, when: number): void {
-    const P = presetFor(this.mode, this.density).bell.far
     const M = this.manifest!
+    const P = presetFor(this.mode, this.density).bell
+    // 第二口钟（梵钟应答 / 唤钟 B）：走与主钟同一山谷的远处链，尾巴稍短（jevents.strike）
+    if (b.clip >= 0) {
+      const clip = M.layers?.bell2.clips[b.clip]
+      const src = ctx.createBufferSource()
+      const buf = clip ? this.layerBufs.get(clip.file) : undefined
+      if (!clip || !buf) return // 素材未驻留（预取 100s，正常到不了）
+      src.buffer = buf
+      src.playbackRate.value = Math.pow(2, b.cents / 1200)
+      const lp1 = ctx.createBiquadFilter()
+      const lp2 = ctx.createBiquadFilter()
+      for (const f of [lp1, lp2]) {
+        f.type = 'lowpass'
+        f.frequency.value = b.lp
+        f.Q.value = Math.SQRT1_2
+      }
+      const gain = ctx.createGain()
+      gain.gain.value = db(b.gainDb + clip.gainDb)
+      src.connect(lp1)
+      lp1.connect(lp2)
+      const rev = connectTrueStereo(
+        ctx,
+        lp2,
+        buildSpaceIR(
+          ctx,
+          { rt60: b.rt60, wet: P.bell2.wet, dry: P.bell2.dry, predelay: P.bell2.predelay, lp: P.bell2.rlp },
+          b.irSeed,
+          'stereo',
+        ),
+        gain,
+      )
+      gain.connect(g.events)
+      src.start(when)
+      this.track([src, lp1, lp2, ...rev, gain], src, b.rt60 + 1.5)
+      return
+    }
     const src = ctx.createBufferSource()
     src.buffer = this.buffers!.bell
     src.playbackRate.value = Math.pow(2, b.cents / 1200)
@@ -811,7 +971,7 @@ export class SampleEngine {
     gain.gain.value = db(b.gainDb + M.files.bell.gainDb)
     src.connect(lp1)
     lp1.connect(lp2)
-    const rev = connectTrueStereo(ctx, lp2, buildSpaceIR(ctx, { rt60: b.rt60, wet: P.wet, dry: P.dry, predelay: P.predelay, lp: P.rlp }, b.irSeed, 'stereo'), gain)
+    const rev = connectTrueStereo(ctx, lp2, buildSpaceIR(ctx, { rt60: b.rt60, wet: P.far.wet, dry: P.far.dry, predelay: P.far.predelay, lp: P.far.rlp }, b.irSeed, 'stereo'), gain)
     gain.connect(g.events)
     src.start(when)
     this.track([src, lp1, lp2, ...rev, gain], src, b.rt60 + 1.5)
@@ -878,6 +1038,17 @@ async function decodeAll(ctx: BaseAudioContext, M: SoundscapeManifest): Promise<
     ...M.qin.clips.map((c) => decode(ctx, c.file)),
   ])
   return { bamboo, breeze, water, bell, qin }
+}
+
+/** 离线渲染（验收）用：一程新层 + 第二口钟全部解码（实时播放走 MaterialPool 按段驻留，不用这个） */
+async function decodeLayerFiles(ctx: BaseAudioContext, M: SoundscapeManifest): Promise<Map<string, AudioBuffer>> {
+  const files: string[] = []
+  if (M.layers) {
+    for (const cat of NEW_LAYERS) for (const c of M.layers[cat]?.clips ?? []) files.push(c.file)
+    for (const c of M.layers.bell2.clips) files.push(c.file)
+  }
+  const bufs = await Promise.all(files.map((f) => decode(ctx, f)))
+  return new Map(files.map((f, i) => [f, bufs[i]]))
 }
 
 export const sampleEngine = new SampleEngine()
