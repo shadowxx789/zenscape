@@ -415,12 +415,12 @@ export function planIssues(p: SessionPlan, quietMin = p.quietMin): string[] {
 }
 
 /**
- * 实时引擎没法「多渲几个挑好的」，但乐谱是纯函数、很便宜：同一种子派生最多 16 个候选，取第一个合格的。
+ * 实时引擎没法「多渲几个挑好的」，但乐谱是纯函数、很便宜：同一种子派生最多 48 个候选，取第一个合格的。
  * 同一 seed 永远得到同一段（可复现）。派生法与 screen.py 同思路（名义种子 ×100 + k）。
  */
 export function planSession(seed: number, durSec: number, P: JourneyPreset, M: SoundscapeManifest): SessionPlan {
   let first: SessionPlan | null = null
-  for (let k = 0; k < 16; k++) {
+  for (let k = 0; k < 48; k++) {
     const s = k === 0 ? seed >>> 0 : (Math.imul(seed ^ 0x5bd1e995, k + 1) + k * 0x27d4eb2d) >>> 0
     const p = buildPlan(s, durSec, P, M)
     if (!first) first = p

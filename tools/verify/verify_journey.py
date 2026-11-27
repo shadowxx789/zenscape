@@ -42,9 +42,19 @@ def norm_engine_plan(p):
     lulls = [dict(start=l['start'], end=l['end'], depth=l['depth'], stage=l['stage']) for l in p['lulls']]
     pockets = [dict(start=k['start'], hold=k['hold'], up=k.get('up', 10.0), stage=k['stage'])
                for k in p['pockets']]
+    layer_ids = {}
+    for sg in p.get('segments', []):
+        f = sg.get('file')
+        if not f:
+            continue
+        cat = sg['layer']
+        sid = int(f.replace('.mp3', '').rsplit('_', 1)[1])
+        lst = layer_ids.setdefault(cat, [])
+        if sid not in lst:
+            lst.append(sid)
     return dict(seed=p['seed'], dur=p['dur'], ctrlRate=p['ctrlRate'], endBell=p['endBell'],
                 bedRefDb=p['bedRefDb'], stages=p['stages'], lulls=lulls, pockets=pockets,
-                bells=bells, phrases=phrases, layerClips=p['layerClips'],
+                bells=bells, phrases=phrases, layerClips=p['layerClips'], layerIds=layer_ids,
                 bedPhoneDb=arr(p['bedPhoneDb']), bedOutDb=arr(p['bedOutDb']),
                 refPhoneDb=arr(p['refPhoneDb']), ambPhoneDb=arr(p['ambPhoneDb']),
                 pocketDb=arr(p['pocketDb']),
@@ -97,14 +107,15 @@ def half_db(e_ctrl):
 def main():
     seed = int(sys.argv[1])
     dur = float(sys.argv[2])
+    ref_tag = sys.argv[3] if len(sys.argv) > 3 else '_C'
     m = int(dur // 60)
     pre = f'j{m}_s{seed}'
     full_p = os.path.join(ENG, pre + '_full.wav')
     bed_p = os.path.join(ENG, pre + '_bed.wav')
     tex_p = os.path.join(ENG, pre + '_tex.wav')
     plan_p = os.path.join(ENG, pre + '_full_plan.json')
-    ref_plan_p = os.path.join(REFDIR, f'一程_{m}分_s{seed}_C_plan.json')
-    ref_wav_p = os.path.join(REFDIR, f'一程_{m}分_s{seed}_C.wav')
+    ref_plan_p = os.path.join(REFDIR, f'一程_{m}分_s{seed}{ref_tag}_plan.json')
+    ref_wav_p = os.path.join(REFDIR, f'一程_{m}分_s{seed}{ref_tag}.wav')
     for p in (full_p, bed_p, tex_p, plan_p, ref_plan_p):
         if not os.path.exists(p):
             print('缺文件:', p)
@@ -298,6 +309,10 @@ def main():
         bed_e_levels[s['name']] = round(float(edb(np.array([x.mean()]))[0]), 1)
     INFO.append(('bed_levels(引擎模型)', bed_e_levels))
     INFO.append(('bed_levels(Python)', rp['levels'].get('bed', {})))
+    INFO.append(('clips(引擎)', ep['layerIds']))
+    INFO.append(('clips(Python)', rp.get('layers_used', {})))
+    jforce_str = ','.join(f"{c}:{'+'.join(map(str, ids))}" for c, ids in sorted(ep['layerIds'].items()))
+    INFO.append(('JFORCE(对齐命令)', jforce_str))
 
     # ── I. 钟/琴头高出底 vs Python（均值按 kind） ───────────────────────
     py_main = [g['value'] for g in rp['gates'] if g['name'].startswith('bell_main')]
