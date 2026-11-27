@@ -378,6 +378,13 @@ export function planIssues(p: SessionPlan, quietMin = p.quietMin): string[] {
     issues.push('闻钟无主钟')
   }
 
+  // C 编排硬保证（第 7/8 批定稿）：六段走法必须有听涧主题句、归途余波。
+  // 2026-11-27 Eric 盲听 01 对实证：缺了这两处的场次「听不出琴」，engine s101 曾整场丢三处招牌时刻。
+  if (p.stages.some((st) => st.name === '归途')) {
+    if (!p.phrases.some((ph) => ph.stage === '听涧' && !ph.echo)) issues.push('听涧无主题句')
+    if (!p.phrases.some((ph) => ph.echo && ph.stage === '归途')) issues.push('归途无余波')
+  }
+
   // 新层任一时刻（5 s 平(见 jgates)不高于此刻的底（入山按 −54 dB 下限的参照）
   const w = 5 * R
   const bs = boxSame(Float64Array.from(p.refPhoneDb, (v) => dbToPow(v)), w)
@@ -464,6 +471,21 @@ export function buildPlan(seed: number, durSec: number, P: JourneyPreset, M: Sou
 
   // ── 段界（先排段：一切参数按「此刻所在的段」取）
   const stages = stagesFor(dur, rStage)
+  // 归途起点上限：段界抖动 ±3% 会把归途起点推过「余波最晚起点」（收尾钟硬门槛 41 s + 主题句长 6.8 s），
+  // 10 分钟档 s101 实证 541.4 > 531.1——那种抽样里归途整段放不下任何琴。夹回窗内，只动越界的场次，
+  // 且仍落在名义边界（88%）± 抖动范围内。交叉淡化随新段长重新封顶。
+  {
+    const gu = stages[stages.length - 1]
+    if (gu.name === '归途') {
+      const cap = dur - (M.files.bell.durSec + 8.5) - 48.5
+      if (gu.start > cap) {
+        const prev = stages[stages.length - 2]
+        prev.end = cap
+        gu.start = cap
+        prev.xfade = Math.min(prev.xfade, 0.6 * Math.min(cap - prev.start, gu.end - cap))
+      }
+    }
+  }
   const sc = stageCurves(dur, stages)
   const short = stages[0].name === '听涧'
 
@@ -670,7 +692,8 @@ export function buildPlan(seed: number, durSec: number, P: JourneyPreset, M: Sou
   const estPhrases = new JourneyQin({ gapMul: P.qin.gapMul, noteShift: P.qin.noteShift }).plan(
     stages,
     endBell,
-    bellTimes,
+    // 传副本：placeEcho 可能为了归途余波删掉可弃的钟（应答/唤钟），估算遍不许动真钟表
+    [...bellTimes],
     [],
     rQinEst,
   )

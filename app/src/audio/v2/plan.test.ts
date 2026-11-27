@@ -60,6 +60,19 @@ describe('plan: determinism', () => {
 
 // ───────────────────────── 结构（raw 乐谱：任何种子都必须成立，不靠筛选）
 
+describe('journey regression: s101（盲听 01 对实证的场次）', () => {
+  it('修复后 raw buildPlan(101, 600)：听涧主题句在场、余波落在归途（修复前分别缺席 / 落在闻钟 516.8s）', () => {
+    const p = buildPlan(101, 600, P, M)
+    expect(p.stages.map((s) => s.name)).toContain('归途')
+    const tj = p.phrases.filter((x) => x.stage === '听涧' && !x.echo)
+    expect(tj.length, '听涧主题句').toBeGreaterThanOrEqual(1)
+    expect(tj[0].notes.length).toBe(3)
+    const echo = p.phrases.find((x) => x.echo)
+    expect(echo, '归途余波').toBeDefined()
+    expect(echo!.stage).toBe('归途')
+  })
+})
+
 describe.each(DURS)('journey structure @ %ss', (dur) => {
   const ps = SEEDS.map((s) => buildPlan(s, dur, P, M))
   const six = dur >= 600
@@ -353,9 +366,25 @@ describe.each(DURS)('journey gates @ %ss', (dur) => {
     }
   })
 
-  it('余波在 ≥ 90% 的场次出现', () => {
-    const withEcho = ps.filter((p) => p.phrases.some((x) => x.echo)).length
-    expect(withEcho / SEEDS.length).toBeGreaterThanOrEqual(0.9)
+  it('C 编排硬保证：六段走法（≥ 10 分钟）场场有听涧主题句、归途余波（第 7/8 批定稿；2026-11-27 盲听 01 对实证缺场）', () => {
+    if (dur === 300) return // 三段走法：无归途，余波按「替换最后一句」落位（已有断言覆盖）
+    for (const p of ps) {
+      const gu = p.stages.find((s) => s.name === '归途')!
+      const theme = p.phrases.find((x) => x.stage === '听涧' && !x.echo)
+      expect(theme, '听涧必须有主题句').toBeDefined()
+      const echo = p.phrases.find((x) => x.echo)
+      expect(echo, '必须有归途余波').toBeDefined()
+      expect(echo!.stage).toBe('归途')
+      expect(echo!.at).toBeGreaterThanOrEqual(gu.start - 0.05) // 句起点保留两位小数，边界处有 ±0.005 舍入
+      expect(echo!.at).toBeLessThan(p.endBell - 48 + 1e-6)
+    }
+  })
+
+  it('可弃钟让位：删过应答/唤钟的场次，闻钟主钟仍在、乐器间隔门槛不破', () => {
+    for (const p of ps) {
+      expect(p.bells.some((b) => b.stage === '闻钟' && (b.kind === 'main' || b.kind === 'end'))).toBe(true)
+      for (const g of instrumentGaps(p)) expect(g).toBeGreaterThanOrEqual(40 - 1e-6)
+    }
   })
 })
 

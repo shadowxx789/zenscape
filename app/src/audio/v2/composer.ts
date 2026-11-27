@@ -67,6 +67,9 @@ export class JourneyQin {
   private readonly count: Partial<Record<StageName, number>> = {}
   private pending: [StageName, number] | null = null
   private fogUsed = 0
+  /** 听涧主题硬保证：一次性把跳过听涧的下一句按回听涧开头（C 编排实证缺陷，见 plan() 内注释） */
+  private tjIdx: number | null = null
+  private tjForced = false
   /** 余波替换掉的那句（诊断用） */
   droppedEchoFor: PlannedPhrase | null = null
 
@@ -127,7 +130,7 @@ export class JourneyQin {
   plan(
     stages: readonly Stage[],
     endBell: number,
-    bells: readonly { at: number; kind: string }[],
+    bells: { at: number; kind: string }[],
     pockets: readonly { start: number; dn: number; hold: number }[],
     rng: Rng,
   ): PlannedPhrase[] {
@@ -138,6 +141,20 @@ export class JourneyQin {
     while (tq < endBell - QIN_BEFORE_BELL && guard < 300) {
       guard++
       const st = stageAt(tq, stages)
+      // 硬保证（第 7 批 C 编排）：听涧必须有主题句。间隔抽样可能整段跳过听涧（10 分 s101 实证：
+      // 见雾后一跳进安住，主题拖到闻钟、归途余波被挤掉）。一旦 tq 越过听涧而听涧还没琴，
+      // 把下一句按回听涧开头——一次性，避免与钟/小窝的避让循环打架。
+      if (this.tjIdx === null) this.tjIdx = stages.findIndex((s) => s.name === '听涧')
+      if (
+        this.tjIdx >= 0 &&
+        !this.tjForced &&
+        (this.count['听涧'] ?? 0) === 0 &&
+        stages.indexOf(st) > this.tjIdx
+      ) {
+        this.tjForced = true
+        tq = stages[this.tjIdx].start + uniform(rng, 5, 20)
+        continue
+      }
       const q = stageDefFor(st.name, stages).qin
       if (!q) {
         tq = st.end + uniform(rng, 10, 25)
@@ -189,7 +206,7 @@ export class JourneyQin {
     out: PlannedPhrase[],
     stages: readonly Stage[],
     endBell: number,
-    bells: readonly { at: number; kind: string }[],
+    bells: { at: number; kind: string }[],
     pock: readonly [number, number][],
     rng: Rng,
   ): PlannedPhrase[] {
@@ -201,9 +218,10 @@ export class JourneyQin {
 
     const slots = (relaxed: boolean): number[] => {
       // relaxed=false：第 7 批原规则（收尾钟前 48 s 不起句）。
-      // relaxed=true（第 8 批，Eric 11-24「还是要排进琴」）：对收尾钟只守硬门槛「最后一声 → 钟 ≥ 40 s（+1 s 余量）」
+      // relaxed=true（第 8 批，Eric 11-24「还是要排进琴」）：对收尾钟只守硬门槛「最后一声 → 钟 ≥ 40 s（+1 s 余量）」——
+      // 但句起点仍封顶在收尾钟前 48 s（与 plan.test 的「止于收尾钟前 48s」契约一致：48 ≥ 40 + 主题句长 6.8 + 余量）。
       const lo = gu ? gu.start : 0
-      const hi = relaxed ? endBell - 41.0 - span : endBell - QIN_BEFORE_BELL
+      const hi = relaxed ? Math.min(endBell - 41.0 - span, endBell - QIN_BEFORE_BELL) : endBell - QIN_BEFORE_BELL
       const cand: number[] = []
       for (let t = lo; t < hi; t += 0.5) {
         if (bells.some((b) => !(relaxed && b.kind === 'end') && b.at - QIN_BEFORE_BELL < t && t < b.at + QIN_AFTER_BELL)) continue
@@ -220,6 +238,21 @@ export class JourneyQin {
     if (gu) {
       cand = slots(false)
       if (!cand.length) cand = slots(true) // 第 7 批能放下的场次位置不变
+      if (!cand.length) {
+        // 可弃的钟（第 6 批：应答 / 唤钟「放不下就不敲」）挡了归途的窗——去掉再试。
+        // 归途余波是第 8 批 Eric 定的硬要求，优先级高于这两口装饰钟；主钟 / 收尾钟不动。
+        const hiT = endBell - QIN_BEFORE_BELL
+        let droppedBell = false
+        for (let i = bells.length - 1; i >= 0; i--) {
+          const b = bells[i]
+          if (b.kind !== 'answer' && b.kind !== 'call') continue
+          if (b.at + QIN_AFTER_BELL > gu.start && b.at - QIN_BEFORE_BELL < hiT) {
+            bells.splice(i, 1)
+            droppedBell = true
+          }
+        }
+        if (droppedBell) cand = slots(true)
+      }
       if (!cand.length && kept.length) {
         // 前一句挡住了：拿掉它，把位置让给归途的余波（10 分钟时那句常是闻钟的）
         dropped = kept.pop() ?? null
