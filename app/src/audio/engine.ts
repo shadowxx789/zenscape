@@ -7,6 +7,7 @@ import type { AudioDiagnostics } from './AudioDiagnostics'
 import type { SchedulerParams } from './scheduler'
 import type { Mode } from '../types'
 import { sampleEngine } from './v2/SampleEngine'
+import type { SessionPlan } from './v2/plan'
 import type { Density } from './v2/preset'
 
 export type { Density }
@@ -18,6 +19,8 @@ export interface Engine {
   readonly eventsSolo: boolean
   /** true：阶段变化已写进乐谱，界面不要再按阶段改参数 */
   readonly ownsDynamics?: boolean
+  /** v2 当前会话乐谱（含按种子抖动后的实际段落边界，用于计时页阶段显示） */
+  readonly currentPlan?: SessionPlan | null
   /** density：疏 / 中 / 满，开始前选；缺省 = 中（定稿 C++6） */
   prepareSession?(mode: Mode, durationSec: number, density?: Density): void
   /** 素材按段驻留（仅 v2）：离开会话视图时释放解码 PCM，≈90MB 还给系统 */

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getPhase, type Phase } from '../audio/rules'
-import type { Mode } from '../types'
-import { engine as audioEngine, type Density } from '../audio/engine'
+import { engine as audioEngine } from '../audio/engine'
+import { SIX, THREE, stageAt, type StageName } from '../audio/v2/stage'
 import { ParticleCanvas } from './ParticleCanvas'
 import { LivingBackdrop } from './livingBackdrop/LivingBackdrop'
 import { pauseNowPlaying, startNowPlaying, stopNowPlaying, updateNowPlaying } from '../audio/nowPlaying'
@@ -18,17 +17,23 @@ const IDLE_MS = 9000
 const LEAVE_MS = 1400
 /** 末尾这几秒里，画面跟着最后一声钟一起慢慢暗下去（引擎此时已在收尾） */
 const ENDING_S = 20
+/** 画面光的亮度（沿用一程定稿中档） */
+const SESSION_LIGHT = 0.44
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-const PHASES: Phase[] = ['entering', 'settling', 'deep', 'returning']
+const SIX_NAMES: readonly StageName[] = SIX.map(([name]) => name)
+const THREE_NAMES: readonly StageName[] = THREE.map(([name]) => name)
 
-/** 画面光的亮度：疏暗一点、满亮一点，跟声音一致 */
-const DENSITY_LIGHT: Record<Density, number> = { sparse: 0.32, mid: 0.44, full: 0.56 }
+function nominalStage(progress: number, isSix: boolean): StageName {
+  const seq = isSix ? SIX : THREE
+  for (const [name, edge] of seq) {
+    if (progress < edge) return name
+  }
+  return seq[seq.length - 1][0]
+}
 
 type SessionViewProps = {
-  mode: Mode
   duration: number
-  density: Density
   onReturn: () => void
 }
 
@@ -38,7 +43,7 @@ function formatTime(totalSeconds: number) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-export function SessionView({ mode, duration, density, onReturn }: SessionViewProps) {
+export function SessionView({ duration, onReturn }: SessionViewProps) {
   const { language, t } = useI18n()
   const totalSeconds = duration * 60
   const [remaining, setRemaining] = useState(totalSeconds)
@@ -78,15 +83,16 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
     return clearTimer
   }, [isPlaying, clearTimer])
 
-  // 新会话：新种子、从头开始；疏密在这里定，播放中不改。卸载清理
+  // 新会话：新种子、从头开始（一程定稿中档）。卸载清理
   useEffect(() => {
-    audioEngine.prepareSession?.(mode, totalSeconds, density)
+    if (audioEngine.prepareSession) audioEngine.prepareSession('meditate', totalSeconds, 'mid')
+    else audioEngine.setMode('meditate')
     return () => {
       audioEngine.stopImmediate()
       audioEngine.unloadMaterial?.() // 素材按段驻留：离开会话视图即释放（≈90MB PCM）
       stopNowPlaying()
     }
-  }, [mode, totalSeconds, density])
+  }, [totalSeconds])
 
   // 播放中一段时间无操作：文字渐隐，只留圆环；任何触碰再浮现
   useEffect(() => {
@@ -132,7 +138,7 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
       setHasStarted(true)
       setErrorMessage(null)
       // 状态栏 / 锁屏卡片；它的播放 / 暂停按钮走同一个入口
-      void startNowPlaying(`${t.modes.items[mode].label} · ${t.duration.minutes(duration)}`, {
+      void startNowPlaying(`${t.journey.name} · ${t.duration.minutes(duration)}`, {
         onPlay: () => void playPauseRef.current(),
         onPause: () => void playPauseRef.current(),
       }, t.brand.name)
@@ -158,9 +164,9 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
   // 播放中切换语言时，只更新系统媒体卡片，不重排或重启声音。
   useEffect(() => {
     if (isPlaying) {
-      updateNowPlaying(`${t.modes.items[mode].label} · ${t.duration.minutes(duration)}`, t.brand.name)
+      updateNowPlaying(`${t.journey.name} · ${t.duration.minutes(duration)}`, t.brand.name)
     }
-  }, [isPlaying, mode, duration, t])
+  }, [isPlaying, duration, t])
 
   const handleReturn = () => {
     if (isClosing) return
@@ -176,7 +182,8 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
   const handleRestart = () => {
     audioEngine.stopImmediate()
     stopNowPlaying()
-    audioEngine.prepareSession?.(mode, totalSeconds, density)
+    if (audioEngine.prepareSession) audioEngine.prepareSession('meditate', totalSeconds, 'mid')
+    else audioEngine.setMode('meditate')
     setRemaining(totalSeconds)
     setIsFinished(false)
     setIsPlaying(false)
@@ -184,9 +191,14 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
     setErrorMessage(null)
   }
 
+  const isSix = totalSeconds >= 600
+  const stageNames = isSix ? SIX_NAMES : THREE_NAMES
+  const elapsed = totalSeconds - remaining
   const progress = 1 - remaining / totalSeconds
-  const currentPhase: Phase = getPhase(progress)
-  const phaseLabel: Record<Phase, string> = t.session.phases
+  const planStages = audioEngine.currentPlan?.stages
+  const currentStage: StageName =
+    planStages && planStages.length > 0 ? stageAt(elapsed, planStages).name : nominalStage(progress, isSix)
+  const stageLabel: Record<StageName, string> = t.session.stages
 
   return (
     <main
@@ -215,7 +227,7 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
       <div className="grain" aria-hidden="true" />
       <ParticleCanvas
         isPlaying={isPlaying}
-        brightness={DENSITY_LIGHT[density]}
+        brightness={SESSION_LIGHT}
         getEvents={getRecentEvents}
         anchorRef={orbRef}
       />
@@ -229,15 +241,15 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
           <span
             className="session-phase"
             role="status"
-            title={t.session.phaseTitle}
-            aria-label={t.session.currentPhase(isFinished ? t.session.finishedPhase : phaseLabel[currentPhase])}
+            title={t.session.stageTitle(isSix)}
+            aria-label={t.session.currentStage(isFinished ? t.session.finishedPhase : stageLabel[currentStage], isSix)}
           >
             <span className="session-phase-steps" aria-hidden="true">
-              {PHASES.map((p) => (
-                <i key={p} className={p === currentPhase || (isFinished && p === 'returning') ? 'is-now' : ''} />
+              {stageNames.map((s) => (
+                <i key={s} className={s === currentStage || (isFinished && s === stageNames[stageNames.length - 1]) ? 'is-now' : ''} />
               ))}
             </span>
-            {isFinished ? t.session.finishedPhase : phaseLabel[currentPhase]}
+            {isFinished ? t.session.finishedPhase : stageLabel[currentStage]}
           </span>
           <LanguageSwitcher />
         </div>
@@ -245,10 +257,7 @@ export function SessionView({ mode, duration, density, onReturn }: SessionViewPr
 
       <section className="session-stage" aria-labelledby="session-title">
         <h1 id="session-title" className="session-title">
-          {t.modes.items[mode].label}
-          <span className="session-density" aria-label={t.session.densityLabel(t.density.items[density].short)}>
-            {t.density.items[density].short}
-          </span>
+          {t.journey.name}
         </h1>
 
         <div className="session-orb" ref={orbRef}>

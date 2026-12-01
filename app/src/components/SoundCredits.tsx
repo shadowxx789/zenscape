@@ -2,15 +2,43 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '../i18n/I18nContext'
 
 type Credit = { role: string; title: string; author: string; license: string; url: string }
-type CreditRole = 'bamboo' | 'breeze' | 'water' | 'bell' | 'guqin'
+type CreditRole =
+  | 'bamboo'
+  | 'breeze'
+  | 'water'
+  | 'bell'
+  | 'guqin'
+  | 'birds'
+  | 'drips'
+  | 'brook'
+  | 'air'
+  | 'bell2'
+  | 'insects'
 
 const LICENSE_LABEL: Record<string, { label: string; url: string }> = {
   'by 4.0': { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
+  'CC BY 4.0': { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
   'zero 1.0': { label: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+  'CC0 1.0': { label: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' },
 }
 
-const isCreditRole = (value: string): value is CreditRole =>
-  ['bamboo', 'breeze', 'water', 'bell', 'guqin'].includes(value)
+const ZH_ROLE_TO_KEY: Record<string, CreditRole> = {
+  竹林风: 'bamboo',
+  微风: 'breeze',
+  山涧: 'water',
+  钟: 'bell',
+  古琴: 'guqin',
+  远处林鸟: 'birds',
+  叶尖滴水: 'drips',
+  近处溪水: 'brook',
+  山谷空气底: 'air',
+  第二口钟: 'bell2',
+  远处虫鸣: 'insects',
+}
+
+const isCreditRole = (value: string | undefined): value is CreditRole =>
+  value !== undefined &&
+  ['bamboo', 'breeze', 'water', 'bell', 'guqin', 'birds', 'drips', 'brook', 'air', 'bell2', 'insects'].includes(value)
 
 /** 首页底部的「声音来源」：CC BY 素材要求署名，清单来自 public/audio/v2/soundscape.json */
 export function SoundCredits() {
@@ -39,8 +67,9 @@ export function SoundCredits() {
       <ul>
         {credits.map((c) => {
           const lic = LICENSE_LABEL[c.license] ?? { label: c.license, url: '' }
-          const [zhRole, roleKey] = c.role.split(' ')
-          const role = language === 'en' && isCreditRole(roleKey) ? t.credits.roles[roleKey] : zhRole
+          const [zhRole, rawKey] = c.role.split(' ')
+          const roleKey = isCreditRole(rawKey) ? rawKey : ZH_ROLE_TO_KEY[zhRole]
+          const role = language === 'en' && roleKey ? t.credits.roles[roleKey] : zhRole
           return (
             <li key={c.url}>
               {role}{language === 'zh' ? '：' : ': '}

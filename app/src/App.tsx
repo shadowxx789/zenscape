@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DurationSelector } from './components/DurationSelector'
-import { ModeSelector } from './components/ModeSelector'
-import { DensitySelector } from './components/DensitySelector'
 import { SessionView } from './components/SessionView'
-import type { Density } from './audio/engine'
-import type { Mode } from './types'
 import { DEFAULT_PREFS, loadPreferences, resetPreferences, savePreferences } from './storage/preferenceStore'
 import heroImage from './assets/zen-bamboo-stream.jpg'
 import heroImageAvif from './assets/zen-bamboo-stream.avif'
@@ -39,26 +35,21 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 function App() {
   const { t } = useI18n()
-  const [mode, setMode] = useState<Mode>(saved.mode)
   const [duration, setDuration] = useState(saved.duration)
-  const [density, setDensity] = useState<Density>(saved.density)
   const [isSessionActive, setIsSessionActive] = useState(false)
   const [isLeavingHome, setIsLeavingHome] = useState(false)
   const [homeLive, setHomeLive] = useState(false)
 
   useEffect(() => {
-    savePreferences({ mode, duration, density })
-  }, [mode, duration, density])
+    savePreferences({ duration })
+  }, [duration])
 
   const handleResetPreferences = () => {
     const defaults = resetPreferences()
-    setMode(defaults.mode)
     setDuration(defaults.duration)
-    setDensity(defaults.density)
   }
 
-  const isDefault =
-    mode === DEFAULT_PREFS.mode && duration === DEFAULT_PREFS.duration && density === DEFAULT_PREFS.density
+  const isDefault = duration === DEFAULT_PREFS.duration
 
   const handleEnter = () => {
     if (isLeavingHome) return
@@ -73,9 +64,7 @@ function App() {
     <>
       {isSessionActive ? (
         <SessionView
-          mode={mode}
           duration={duration}
-          density={density}
           onReturn={() => setIsSessionActive(false)}
         />
       ) : (
@@ -114,15 +103,13 @@ function App() {
             </section>
 
             <section className="setup-panel" aria-label={t.home.setupLabel}>
-              <ModeSelector value={mode} onChange={setMode} />
               <DurationSelector value={duration} onChange={setDuration} />
-              <DensitySelector value={density} onChange={setDensity} />
 
               <div className="home-actions">
                 <button type="button" className="start-button" onClick={handleEnter}>
                   <span>{t.home.start}</span>
                   <span className="start-meta">
-                    {t.modes.items[mode].label} · {t.duration.minutes(duration)} · {t.density.items[density].label}
+                    {t.journey.name} · {t.duration.minutes(duration)}
                   </span>
                 </button>
                 <button

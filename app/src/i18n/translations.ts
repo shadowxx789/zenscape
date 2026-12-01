@@ -24,14 +24,8 @@ const zh = {
     start: '进入声景',
     reset: '恢复默认',
   },
-  modes: {
-    heading: '此刻，想要',
-    groupLabel: '冥想模式',
-    items: {
-      meditate: { label: '静坐', description: '风声很轻，钟声偶尔掠过。' },
-      sleep: { label: '入睡', description: '更暗、更慢，像水把一天收走。' },
-      focus: { label: '专注', description: '低频稳定，留一点清醒的光。' },
-    },
+  journey: {
+    name: '一程',
   },
   duration: {
     heading: '留多久',
@@ -45,40 +39,23 @@ const zh = {
     confirm: '确定',
     confirmLabel: '确认自定义时长',
   },
-  density: {
-    heading: '声音几分',
-    groupLabel: '声音疏密',
-    items: {
-      sparse: {
-        label: '疏',
-        short: '大段留白',
-        description: '大段留白，风常歇，琴只偶尔一声。',
-      },
-      mid: {
-        label: '中',
-        short: '风静各半',
-        description: '风与静各半，琴声隔一会儿来一句。',
-      },
-      full: {
-        label: '满',
-        short: '声音常在',
-        description: '一直有声音，风不大停，琴句更勤。',
-      },
-    },
-  },
   session: {
     label: '声景会话',
     leave: '离开声景',
-    phaseTitle: '声景会经过 渐入 · 安住 · 深境 · 回转 四段',
-    phases: {
-      entering: '渐入',
-      settling: '安住',
-      deep: '深境',
-      returning: '回转',
+    stageTitle: (six: boolean): string =>
+      six
+        ? '声景会经过 入山 · 见雾 · 听涧 · 安住 · 闻钟 · 归途 六段'
+        : '短程声景会经过 听涧 · 安住 · 闻钟 三段',
+    stages: {
+      入山: '入山',
+      见雾: '见雾',
+      听涧: '听涧',
+      安住: '安住',
+      闻钟: '闻钟',
+      归途: '归途',
     },
     finishedPhase: '圆满',
-    currentPhase: (phase: string) => `当前阶段：${phase}，共四段`,
-    densityLabel: (density: string) => `声音：${density}`,
+    currentStage: (stage: string, six: boolean) => `当前阶段：${stage}，共${six ? '六' : '三'}段`,
     remaining: (time: string) => `剩余时间 ${time}`,
     finishedCopy: '一段声景结束了。片刻仍在。',
     playingCopy: '不必追随声音，让它自行来去。',
@@ -103,6 +80,12 @@ const zh = {
       water: '山涧',
       bell: '钟',
       guqin: '古琴',
+      birds: '远处林鸟',
+      drips: '叶尖滴水',
+      brook: '近处溪水',
+      air: '山谷空气底',
+      bell2: '第二口钟',
+      insects: '远处虫鸣',
     },
   },
   language: {
@@ -149,14 +132,8 @@ const en: Translations = {
     start: 'Enter the soundscape',
     reset: 'Reset defaults',
   },
-  modes: {
-    heading: 'Right now, I want to',
-    groupLabel: 'Meditation mode',
-    items: {
-      meditate: { label: 'Meditate', description: 'A light wind. A bell now and then.' },
-      sleep: { label: 'Sleep', description: 'Darker, slower, as water carries the day away.' },
-      focus: { label: 'Focus', description: 'A steady low hum, with room for clear thought.' },
-    },
+  journey: {
+    name: 'Journey',
   },
   duration: {
     heading: 'Stay for',
@@ -170,40 +147,23 @@ const en: Translations = {
     confirm: 'Set',
     confirmLabel: 'Confirm custom duration',
   },
-  density: {
-    heading: 'Sound density',
-    groupLabel: 'Sound density',
-    items: {
-      sparse: {
-        label: 'Sparse',
-        short: 'Long silences',
-        description: 'Long silences. The wind rests; a single qin note passes.',
-      },
-      mid: {
-        label: 'Balanced',
-        short: 'Wind & silence',
-        description: 'Wind and silence in equal measure, with qin phrases between.',
-      },
-      full: {
-        label: 'Full',
-        short: 'Ever-present',
-        description: 'A continuous bed of sound, with more frequent qin phrases.',
-      },
-    },
-  },
   session: {
     label: 'Soundscape session',
     leave: 'Leave',
-    phaseTitle: 'The soundscape moves through Arriving, Settling, Deep and Returning',
-    phases: {
-      entering: 'Arriving',
-      settling: 'Settling',
-      deep: 'Deep',
-      returning: 'Returning',
+    stageTitle: (six: boolean): string =>
+      six
+        ? 'The soundscape moves through Entering, Mist, Stream, Stillness, Bell and Returning'
+        : 'This short session moves through Stream, Stillness and Bell',
+    stages: {
+      入山: 'Entering',
+      见雾: 'Mist',
+      听涧: 'Stream',
+      安住: 'Stillness',
+      闻钟: 'Bell',
+      归途: 'Returning',
     },
     finishedPhase: 'Complete',
-    currentPhase: (phase: string) => `Current phase: ${phase} of four`,
-    densityLabel: (density: string) => `Sound: ${density}`,
+    currentStage: (stage: string, six: boolean) => `Current stage: ${stage} (${six ? 'six' : 'three'} stages)`,
     remaining: (time: string) => `Time remaining: ${time}`,
     finishedCopy: 'The soundscape has ended. The moment remains.',
     playingCopy: 'No need to follow the sound. Let it come and go.',
@@ -228,6 +188,12 @@ const en: Translations = {
       water: 'Mountain stream',
       bell: 'Temple bell',
       guqin: 'Guqin',
+      birds: 'Distant birds',
+      drips: 'Leaf drips',
+      brook: 'Close stream',
+      air: 'Valley air',
+      bell2: 'Second bell',
+      insects: 'Distant crickets',
     },
   },
   language: {
