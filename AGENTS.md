@@ -4,10 +4,10 @@
 
 ## 项目是什么
 
-竹间息 BreezeScape：生成式冥想声景 PWA。真实录音（竹、风、水、钟、古琴）+ 按随机种子写出的整场「乐谱」，纯前端，无后端、无账号、无追踪。
+竹间息 BreezeScape：生成式冥想声景 PWA。真实录音（竹、风、水、远鸟、滴水、近溪、钟、古琴等 22 条）+ 按随机种子写出的整场「乐谱」，纯前端，无后端、无账号、无追踪。
 
 - 线上：https://shadowxx789.github.io/zenscape/
-- 技术栈：React 19 + TypeScript 6 + Vite 8 + Web Audio API + vite-plugin-pwa；测试用 vitest。运行时依赖只有 React。
+- 技术栈：React 19 + TypeScript 6 + Vite 8 + Web Audio API + vite-plugin-pwa；测试用 vitest。运行时依赖只有 React 与 three（按需加载动态背景）。
 - 所有代码在 `app/`，命令都在 `app/` 下执行。
 
 ## 命令
@@ -16,9 +16,9 @@
 cd app
 npm install
 npm run dev      # 本地开发，地址带 /zenscape/ 前缀
-npm test         # 乐谱门槛测试（vitest，约 15 秒）
+npm test         # 乐谱门槛与素材池测试（vitest，88 项）
 npm run lint     # eslint
-npm run build    # tsc -b && vite build，产物在 app/dist/
+npm run build    # tsc -b && vite build && check-precache，产物在 app/dist/
 ```
 
 交付前三项都要过：`rm -rf dist && npm run build && npm test && npm run lint`。
@@ -27,27 +27,31 @@ npm run build    # tsc -b && vite build，产物在 app/dist/
 
 ```
 app/
-  public/audio/v2/        录音素材 mp3 + soundscape.json（含署名，改素材必须同步改这里和 CREDITS.md）
-  src/audio/engine.ts     选择发声引擎：默认 v2；?engine=v1 回到旧合成引擎（只作对比）
+  public/audio/v2/        22 条录音素材 mp3 + soundscape.json（含署名，改素材必须同步改这里和 CREDITS.md）
+  src/audio/engine.ts     选择发声引擎：默认 v2（一程）；?engine=v1 回到旧合成引擎（只作对比）
   src/audio/v2/
-    plan.ts               会话乐谱：纯函数，同一种子可复现；planIssues() 是门槛
-    plan.test.ts          门槛测试：三档疏密 × 多种时长 × 多种子
-    preset.ts             模式预设 + 疏 / 中 / 满（Density: sparse | mid | full）
-    composer.ts           古琴：有记忆的随机，不成旋律
+    stage.ts              一程六段 / 短程三段定义与包络
+    plan.ts               会话乐谱：纯函数，同一种子可复现；planIssues() 是门槛（最多筛选 48 次）
+    plan.test.ts          门槛测试：多时长 × 多种子段落与疏密机制测试
+    preset.ts             一程定稿预设（线上固定中档）
+    composer.ts           古琴 C 编排：按段句型、换头合尾、归途余波
     space.ts              大空间 / 远处空间脉冲响应
-    SampleEngine.ts       播放、离线 / 流式预渲染
+    SampleEngine.ts       播放、离线 / 流式预渲染、按段驻留
+    material.ts           素材解码缓存、按段预取与卸载释放
     bgTest.ts             ?bgtest=1 后台播放诊断
   src/audio/AudioEngine.ts 等   v1 合成引擎，保留作对比，不再开发
-  src/components/SessionView.tsx 计时页：圆环、阶段、无操作隐去（IDLE_MS）、结束淡出（ENDING_S）
+  src/components/SessionView.tsx 计时页：圆环、六段/三段阶段、无操作隐去（IDLE_MS）、结束淡出（ENDING_S）
   src/components/ParticleCanvas.tsx 光斑与涟漪
+  src/i18n/               中英双语翻译、语言切换与轻提示
   src/assets/             背景图（桌面 / 手机各一套，jpg + avif）
   dev/                    手工测试页（频谱、接缝、运行时）
-docs/                     路线图与规格；除 JOURNEY_SPEC.md 外都是历史档案
+tools/verify/             C++6 参考（run_reference.py）与一程验收脚本（verify_journey.py）
+docs/                     路线图与规格；除 JOURNEY_SPEC.md 外多为历史档案
 APP_SPEC.md SOUND_SPEC.md TASKS.md   MVP 历史档案，不代表现状
 ab-demo/                  本地试听渲染（约 5 GB），gitignore，不要提交、不要删
 ```
 
-现状以 README 的「进展」一节为准。下一阶段是「一程」（六段旅程取代三模式），构思在 `docs/JOURNEY_SPEC.md`，引擎尚未开工。
+现状以 README 的「进展」一节为准。「一程」（≥10 分钟六段 / <10 分钟三段，首页仅选时长，无模式与疏密）已于 2026-12 上线并通过 Android 真机锁屏验收，规格见 `docs/JOURNEY_SPEC.md`。
 
 ## 调试用 URL 参数
 
@@ -63,7 +67,7 @@ ab-demo/                  本地试听渲染（约 5 GB），gitignore，不要�
 3. **不突然。** 音量、滤波、空间变化都必须 ramp；风回来要限速。AudioContext 只在用户手势后创建。
 4. **不功用。** 不做 streak、时长统计、成就、提示音。
 5. **听感验收以手机外放为准**（高通 300 Hz + 低通 9 kHz 模拟），不以耳机为准。
-6. **不加滑杆。** 用户只在开始前选模式、时长、疏密，播放中不改。
+6. **不加滑杆。** 用户只在开始前选时长，播放中不改。
 7. **本地优先。** 不加后端、上传、分析脚本。
 
 ## 协作规则
