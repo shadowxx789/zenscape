@@ -25,31 +25,30 @@ If the mind itself is the Pure Land, why ask the road home?
 
 ## What is BreezeScape?
 
-BreezeScape is a generative meditation soundscape PWA. It is neither a playlist nor a white-noise collection. Bamboo leaves, wind, a mountain stream, a distant temple bell, and the occasional guqin note all come from real recordings. But code decides when each sound appears, where it sits, and how loud it becomes. No two sessions unfold in quite the same way.
+BreezeScape is a generative meditation soundscape PWA. It is neither a playlist nor a white-noise collection. Bamboo leaves, wind, a mountain stream, distant woodland birds, leaf drips, a close brook, distant temple bells, and the occasional guqin note all come from real recordings. But code decides when each sound appears, where it sits, and how loud it becomes. No two sessions unfold in quite the same way.
 
-There is nothing you need to do. Choose a mode, a duration, and a density. Close your eyes.
+There is nothing you need to do. Choose a duration and close your eyes.
 
-The sound will take its own path.
+The sound will walk its own journey.
 
-**→ [Try it online](https://shadowxx789.github.io/zenscape/)** (phone speakers are enough; headphones are optional)
+**→ [Try it online](https://shadowxx789.github.io/zenscape/)** (phone speakers are enough; headphones are optional; Chinese & English UI)
 
 ---
 
-## Choose only three things
+## Choose only one thing
 
 | Choice | Options |
 |---|---|
-| What you need | Meditate · Sleep · Focus |
-| How long to stay | 5 · 10 · 20 · 30 minutes, or a custom duration from 1–180 minutes |
-| How much sound | Sparse · Balanced · Full |
+| Stay for | 5 · 10 · 20 · 30 minutes, or a custom duration from 1–180 minutes |
 
-There are no sliders. The balance was shaped through repeated listening sessions. Fine-grained controls would make it easier to damage that balance, while most small adjustments are barely audible through phone speakers. Density is therefore chosen before a session and left unchanged while it plays.
+There are no modes, no density toggles, and no sliders. The balance and pacing were shaped through repeated listening sessions; fine-grained controls would only break them. Pick a duration, press play, and let the sound move on its own.
 
-- **Sparse · Long silences**: The wind rests more often and more deeply, with a few pockets of profound quiet. Guqin appears rarely, usually as single notes.
-- **Balanced · Wind and quiet in equal measure**: A short guqin phrase arrives now and then. This is the reference setting refined through repeated auditions.
-- **Full · Sound remains present**: The wind softens without stopping, the water barely recedes, and guqin phrases appear more often, usually in groups of two or three notes.
+Each session is **One Journey** (*Yīchéng* · 一程), taking one of two paths depending on length:
 
-> Sleep and Focus currently derive from the Meditate soundscape. Sleep has sparser guqin and bells; Focus has slightly brighter water. These are inferred adjustments and have not yet been audition-approved.
+- **≥ 10 minutes (six stages)**: `Entering → Mist → Stream → Stillness → Bell → Returning` (`入山 → 见雾 → 听涧 → 安住 → 闻钟 → 归途`)
+- **< 10 minutes (three stages)**: `Stream → Stillness → Bell` (`听涧 → 安住 → 闻钟`)
+
+Stages never cut abruptly: they crossfade over 15–40 seconds at equal power, with boundaries jittered ±3% by seed.
 
 ---
 
@@ -57,40 +56,39 @@ There are no sliders. The balance was shaped through repeated listening sessions
 
 ### Code decides only when, where, and how loud
 
-At the start of each session, the engine uses a random seed to write a complete score (`app/src/audio/v2/plan.ts`). It is a pure function, so the same seed reproduces the same score.
+At the start of each session, the engine uses a random seed to write a complete score (`app/src/audio/v2/stage.ts`, `plan.ts`, `composer.ts`). It is a pure function, so the same seed reproduces the same score.
 
-- **A breathing bed**: Bamboo and wind move slowly between presence and quiet. When the wind rests, the water recedes too—but never into a vacuum.
-- **Deep quiet**: A few 5–8 second pockets of near silence, kept clear of bell and guqin tails.
-- **Bell**: Roughly once every three minutes: distant, low, and seemingly from beyond the mountain. The final sound is always a bell, allowed to decay completely.
-- **Guqin**: A small pool of notes, mostly played individually. Phrases have memory: a motif may return, invert, shorten, or shift, without repeating the same note consecutively or turning into a melody.
+- **A six-stage arc**: *Entering* rises out of quiet with distant birds and bamboo wind; *Mist* lowers the wind, sweeps a low-pass filter darker, and brings sparse leaf drips; *Stream* opens back up with a close brook; *Stillness* holds the deepest space; *Bell* guarantees a distant temple bell (optionally answered by a second bell); *Returning* warms back up with birds and wind (plus distant crickets in sessions ≥ 20 min) before the closing bell fades everything out.
+- **Breathing bed & yielding**: Wind and water breathe using stage-specific lull depths (`−18 dB` in Stillness, `−15 dB` elsewhere, `−6 dB` in Returning). New layers never exceed the current bed, and the bed yields in Entering, Mist, Stream, and Returning.
+- **Deep quiet pockets**: Brief pockets of deeper silence appear inside lull plateaus, rising slowly over 9–10 seconds and staying clear of bell and guqin tails.
+- **Bells**: Distant main bells, an answering bell, and a calling bell, spaced ≥ 40 seconds from every other instrument event. The final sound is always a closing bell, allowed to decay completely.
+- **Guqin**: A 6-note pool with stage-aware phrasing—single low notes in *Mist*, a three-note motif and tail-preserving variations resolving to D3 in *Stream* and *Bell*, sparse notes in *Stillness*, and a distant *echo* recalling the motif in *Returning*—never repeating the same note consecutively or turning into a melody.
 - **No sudden return of wind**: Wind rises at a limited rate. Each gust is normalized to a consistent loudness, and the first gust after a long rest is gentler.
 
-The score must pass a set of gates: bells and guqin must remain audible, deep quiet must be present, and the bed must not jump abruptly. If it fails, the engine derives another seed and tries again, up to 16 times.
+The score must pass a set of gates (at least one main bell in *Bell*, ≥ 40% quiet fraction in *Stillness*, *Stream* motif and *Returning* echo present, new layers below the bed, and ≥ 40 s between instrument events). If it fails, the engine derives another seed and tries again, up to 48 times.
 
 ### Streamed pre-rendering by default
 
-The current v2 engine uses `OfflineAudioContext` to pre-render the soundscape in chunks. The real-time thread then plays the rendered buffers, reducing the cost of live mixing in the background. The system media card provides play / pause controls. Append `?render=live` to the URL to use real-time rendering instead.
-
-This is an engineering improvement, not proof that background playback is finished. A full 20-minute locked-screen session still needs to pass on a real phone.
+The v2 engine uses `OfflineAudioContext` to pre-render the soundscape in chunks. The real-time thread then plays the rendered buffers, reducing the cost of live mixing in the background. The system media card provides play / pause controls, and locked-screen playback has been verified on Android. Append `?render=live` to the URL to use real-time rendering instead.
 
 ### Bounded material residency
 
 `MaterialPool` manages decoding, deduplicates concurrent loads, and releases audio material. Decoded PCM lives outside the JavaScript heap, so `performance.memory` alone cannot describe its cost.
 
-- The current five material groups remain resident during a session. Leaving the session view releases approximately **90MB of PCM**.
-- The new Yicheng materials will be prefetched by stage and released after their crossfades. That staged policy will arrive with the TypeScript port; it is not live yet.
+- The five core material groups remain resident during a session. Leaving the session view releases approximately **90MB of PCM**.
+- The 17 Journey recordings use staged residency: prefetched ≥ 110 s ahead of their stage (covering streamed lead + crossfades) and released after fade-out. Point-source event layers (birds, drips, crickets) are mono; ambient layers (close brook, valley air) remain stereo.
 
 ### Real recordings
 
-Bamboo, wind, a mountain stream, the bell of Zōjō-ji in Tokyo, and a guqin recording all come from CC0 / CC BY material on Freesound. They are edited, filtered, enveloped, and reverberated for the soundscape. See [CREDITS.md](CREDITS.md) for sources and licences. The same credits are available under “Sound Sources” on the home page.
+All **22 recordings** (bamboo, breeze, mountain stream, the bell of Zōjō-ji in Tokyo, guqin, plus distant woodland birds, leaf drips, close brook, valley air, second bells, and distant crickets) come from CC0 / CC BY 4.0 material on Freesound, edited, filtered, enveloped, and reverberated for the soundscape. See [CREDITS.md](CREDITS.md) for sources and licences. All 22 credits also appear under "Sound credits" on the home page in both Chinese and English.
 
 ### Space
 
-A true-stereo convolution reverb holds the bamboo grove. Bells and guqin take a separate distant path: an air-like low-pass filter, longer pre-delay, and an extended tail. They should arrive through mist, not sit next to the listener's ear.
+A true-stereo convolution reverb holds the bamboo grove, followed by a slow-sweeping low-pass filter through *Mist* and *Stream*. Bells and guqin take a separate distant path: an air-like low-pass filter, longer pre-delay, and an extended tail—arriving through mist rather than next to the ear.
 
 ### Phone speakers first
 
-The primary listening context is a phone speaker at night. Sound-level acceptance uses a phone-speaker simulation—300 Hz high-pass plus 9 kHz low-pass—not headphones. The C++6 reference render and its acceptance tools live in [`tools/verify/`](tools/verify/README.md).
+The primary listening context is a phone speaker at night. Sound-level acceptance uses a phone-speaker simulation—300 Hz 4th-order high-pass plus 9 kHz low-pass—not headphones. The C++6 reference and Journey acceptance scripts live in [`tools/verify/`](tools/verify/README.md) (`run_reference.py`, `verify_journey.py`).
 
 ---
 
@@ -110,14 +108,15 @@ Ink, mist, and negative space. The scenery recedes; the sound comes forward.
 
 ## Features
 
-- **Real recordings + a generative score**: Seeded arrangement; no repeated session.
-- **Three modes × three densities × custom duration**: From 1 to 180 minutes.
-- **Four session phases**: Entering → Settling → Deepening → Returning, with four progress marks.
-- **Streamed pre-rendering and media controls**: Chunked rendering by default, with system play / pause.
-- **Offline support**: After the first load, the PWA precaches the app and its audio. A build-time assertion fails if any audio asset is omitted.
+- **Real recordings + a generative score**: 22 recordings arranged by seed; no repeated session.
+- **Six-stage Journey / three-stage short path**: Sessions ≥ 10 min move through *Entering → Mist → Stream → Stillness → Bell → Returning*; shorter sessions use *Stream → Stillness → Bell*, synced to the actual seeded stage boundaries.
+- **Custom duration**: 5 / 10 / 20 / 30 minutes, or any custom duration from 1 to 180 minutes.
+- **Chinese & English UI**: Gentle browser-language prompt and instant switcher in the header.
+- **Streamed pre-rendering and media controls**: Chunked rendering by default with system play / pause, verified on Android locked-screen playback.
+- **Offline support**: After the first load, the PWA precaches the app and all 37 audio/manifest files. A build-time assertion fails if any audio asset is omitted.
 - **Living backdrops**: Progressive WebGL enhancement with static fallbacks and reduced-motion support.
-- **Memory cleanup**: Decoded material is released when the session view closes.
-- **Local preferences**: Mode, duration, and density stay in the browser.
+- **Staged residency & memory cleanup**: Journey layers prefetch and release by stage; leaving the session view releases all decoded material.
+- **Local preferences**: Duration and language stay in the browser.
 - **No accounts, backend, or tracking**.
 
 ---
@@ -151,15 +150,13 @@ No streaks. No “minutes this week.” No achievements.
 | Sound acceptance tools | C++6 reference render and gates for level, deep quiet, and clicks | ✅ 2026-11 |
 | Material residency foundation | `MaterialPool`; approximately 90MB of PCM released on leaving a session | ✅ 2026-11 |
 | Automatic deployment | Push to `main` triggers build, tests, lint, publication, and live hash verification | ✅ 2026-11 |
-| Expanded tests | 12 new session-state and envelope tests remain on a local branch, not yet merged into `main` | 🌿 In progress |
-| Yicheng · A Journey | 17 new recordings selected and downloaded; the three-stage / six-stage Python prototype has reached its seventh audition batch | 🎧 Prototype auditions |
-| Yicheng TypeScript port | Stage engine, new material layers, one consistent final-bell measurement, and replacement of the three-mode UI | 📋 Not started |
-| Real-device validation | A full 20-minute locked-screen session: dropouts, background survival, volume, and memory | 📋 Pending |
+| Bilingual UI | Full English translation, browser language prompt, and manual switcher | ✅ 2026-11 |
+| Journey · prototype & assets | 17 new recordings selected and exported (9.62 MB total audio); three-stage / six-stage arc and guqin C arrangement (with Returning echo) finalized in batch 8 | ✅ 2026-11 |
+| Journey · engine & UI live | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` port, staged residency, blind-test & 3-tier verification alignment, simplified Home & bilingual 6/3-stage UI shipped | ✅ 2026-12 |
+| Real-device validation | Android phone speaker + locked-screen playback verified | ✅ 2026-12 |
 | Sprint 2 · 3 · 5 | Responsive inputs, contemplative extensions, personalization | ✖ Closed |
 
-**The live app still uses the v2 design: three modes and four phases. Yicheng has not replaced the live engine.**
-
-The proposed Yicheng structure is **Entering the Mountain → Mist → Listening to the Stream → Abiding → Hearing the Bell → Returning** for sessions of ten minutes or longer. Shorter sessions use only **Listening to the Stream → Abiding → Hearing the Bell**. The seventh batch compares whether guqin should carry a stage-aware motif and a later recollection; no winner has been chosen yet. See [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) for the concept and settled constraints.
+**One Journey (*Yīchéng*) is now the default live version** (see [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)).
 
 Append `?engine=v1` to the URL to revisit the original MVP synthesis engine for comparison.
 
@@ -206,34 +203,36 @@ zenscape/
   APP_SPEC.md · SOUND_SPEC.md · TASKS.md
                                  ← MVP archive
   docs/                          ← Yicheng concept, roadmap, historical specs
-  tools/verify/                  ← C++6 reference and sound acceptance tools
+  tools/verify/                  ← C++6 reference and Journey acceptance tools
   .github/workflows/deploy.yml   ← Build, test, lint, deploy, live verification
   app/
-    public/audio/v2/             ← Recordings + soundscape.json with credits
+    public/audio/v2/             ← 22 recordings + soundscape.json with credits
     scripts/check-precache.mjs   ← Build-time audio precache assertion
     src/
       audio/
-        engine.ts                ← v2 by default; ?engine=v1 for synthesis
+        engine.ts                ← v2 (Journey) by default; ?engine=v1 for synthesis
         nowPlaying.ts            ← System media card
         v2/
-          plan.ts                ← Session score and acceptance gates
-          plan.test.ts           ← Densities × durations × seeds
-          preset.ts              ← Mode presets + three densities
-          composer.ts            ← Guqin composition with memory
+          stage.ts               ← Six-stage / three-stage definitions & envelopes
+          plan.ts                ← Session score, clamping, residency & gates
+          plan.test.ts           ← Multi-duration × multi-seed stage & gate tests
+          preset.ts              ← Finalized Journey preset
+          composer.ts            ← Stage-aware guqin phrasing & Returning echo
           space.ts               ← Large and distant spaces
-          SampleEngine.ts        ← Playback, offline and streamed rendering
+          SampleEngine.ts        ← Playback, offline/streamed rendering, staged residency
           material.ts            ← Decode, residency, and release
           material.test.ts       ← Material-pool tests
           rng.ts                 ← Reproducible randomness
           bgTest.ts              ← Background playback diagnostics
         AudioEngine.ts …         ← v1 synthesis engine, kept for comparison
       components/
-        SessionView.tsx          ← Session view and unmount cleanup
+        SessionView.tsx          ← Session view, 6/3-stage display & unmount cleanup
         ParticleCanvas.tsx       ← Orbs and ripples
         livingBackdrop/          ← WebGL backdrops and shaders
-        ModeSelector · DurationSelector · DensitySelector
-        SoundCredits.tsx         ← Home-page recording credits
-      storage/preferenceStore.ts ← Local preferences
+        DurationSelector.tsx     ← Duration picker
+        SoundCredits.tsx         ← Home-page recording credits (22 bilingual entries)
+      i18n/                      ← Chinese / English translations, switcher & prompt
+      storage/preferenceStore.ts ← Local preferences (duration)
       App.tsx · App.css · index.css
 ```
 
@@ -262,7 +261,7 @@ npm test           # Score gates and material-pool tests
 npm run lint       # ESLint
 ```
 
-At the time of this update, the build, **47 tests**, and lint all pass on `main`.
+At the time of this update, the build, **88 tests**, and lint all pass on `main`.
 
 Sound-level regression acceptance requires Python 3, NumPy, SciPy, and ffmpeg:
 
