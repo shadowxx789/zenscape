@@ -4,9 +4,11 @@
 
 ## 项目是什么
 
-竹间息 BreezeScape：生成式冥想声景 PWA。真实录音（竹、风、水、远鸟、滴水、近溪、钟、古琴等 22 条）+ 按随机种子写出的整场「乐谱」，纯前端，无后端、无账号、无追踪。
+一程 One Journey（原名竹间息 BreezeScape）：生成式冥想声景 PWA。「一次会话，就是走一段路」，按随机种子写出整场不重复的「乐谱」，纯前端，无后端、无账号、无追踪。下设独立场景子项目：
 
-- 线上：https://shadowxx789.github.io/zenscape/
+- **第一场景 · 竹间息 Bamboo Breath**（已上线，Android 真机锁屏已验）：竹、风、水、远鸟、滴水、近溪、钟、古琴等 22 条真实录音，写山中一日的时间流转。
+- **第二场景 · 雪里风 Wind in Snow**（冈仁波齐转山海拔叙事，选材与试听筹备中，首页先行预留栏位）。
+- 线上：https://shadowxx789.github.io/zenscape/（仓库与路径 `/zenscape/` 保持不变防断链）
 - 技术栈：React 19 + TypeScript 6 + Vite 8 + Web Audio API + vite-plugin-pwa；测试用 vitest。运行时依赖只有 React 与 three（按需加载动态背景）。
 - 所有代码在 `app/`，命令都在 `app/` 下执行。
 
@@ -45,13 +47,13 @@ app/
   src/i18n/               中英双语翻译、语言切换与轻提示
   src/assets/             背景图（桌面 / 手机各一套，jpg + avif）
   dev/                    手工测试页（频谱、接缝、运行时）
-tools/verify/             C++6 参考（run_reference.py）与一程验收脚本（verify_journey.py）
-docs/                     路线图与规格；除 JOURNEY_SPEC.md 外多为历史档案
+tools/verify/             C++6 参考（run_reference.py）与竹间息验收脚本（verify_journey.py）
+docs/                     现行规划与规格（YICHENG_PLAN.md、JOURNEY_SPEC.md、KAILASH_SPEC.md、KAILASH_SOURCING.md）；其余多为历史档案
 APP_SPEC.md SOUND_SPEC.md TASKS.md   MVP 历史档案，不代表现状
 ab-demo/                  本地试听渲染（约 5 GB），gitignore，不要提交、不要删
 ```
 
-现状以 README 的「进展」一节为准。「一程」（≥10 分钟六段 / <10 分钟三段，首页仅选时长，无模式与疏密）已于 2026-12 上线并通过 Android 真机锁屏验收，规格见 `docs/JOURNEY_SPEC.md`。
+现状与跨对话分工以 `docs/YICHENG_PLAN.md` 和 README 的「进展」一节为准。第一场景「竹间息」（≥10 分钟六段 / <10 分钟三段，规格见 `docs/JOURNEY_SPEC.md`）已于 2026-12 上线并通过 Android 真机锁屏验收；接下来分对话推进：前端品牌切换为「一程 One Journey / 竹间息 Bamboo Breath」并预留「雪里风 Wind in Snow」栏位、「竹间息」疏/满两档试听定稿回归，以及「雪里风」（`docs/KAILASH_SPEC.md`）试听研发。
 
 ## 调试用 URL 参数
 
@@ -62,12 +64,12 @@ ab-demo/                  本地试听渲染（约 5 GB），gitignore，不要�
 
 ## 设计约束（改代码前先读）
 
-1. **声音服务于「不注意声音」。** 新声音一律远、稀、低于底；不能有一个声音跳出来要人注意。不用人声、脚步、诵经等类人声音。
+1. **声音服务于「不注意声音」。** 新声音一律远、稀、低于底；不能有一个声音跳出来要人注意。「竹间息」不用人声、脚步、诵经等任何类人声音；「雪里风」严格按 `docs/KAILASH_SPEC.md` 仅允许极远、压暗至**听不清字**的低声真言路过（不触发语言解码，也不用自身脚步声或齐声唱经）。
 2. **留白是材料。** 深静、风歇是设计，不是 bug，别「修」掉。
 3. **不突然。** 音量、滤波、空间变化都必须 ramp；风回来要限速。AudioContext 只在用户手势后创建。
 4. **不功用。** 不做 streak、时长统计、成就、提示音。
 5. **听感验收以手机外放为准**（高通 300 Hz + 低通 9 kHz 模拟），不以耳机为准。
-6. **不加滑杆。** 用户只在开始前选时长，播放中不改。
+6. **不加滑杆。** 用户只在开始前做极简选择（场景、时长、定稿后的疏密），播放中不改。
 7. **本地优先。** 不加后端、上传、分析脚本。
 
 ## 协作规则

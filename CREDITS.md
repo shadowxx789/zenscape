@@ -1,6 +1,6 @@
 # 声音素材来源 / Sound credits
 
-竹间息 v2 引擎的所有声音都来自以下真实录音（Freesound）。
+**一程（One Journey）** 第一场景「**竹间息（Bamboo Breath）**」（v2 引擎）的所有声音都来自以下 22 条真实录音（Freesound）。
 素材经过剪辑、滤波、拼接、混响与音量包络处理，处理流程见 `ab-demo/export_assets.py`。
 
 | 用途 | 录音 | 作者 | 授权 |

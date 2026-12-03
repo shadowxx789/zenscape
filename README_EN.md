@@ -1,8 +1,8 @@
-# BreezeScape · 竹间息
+# One Journey · 一程
 
 **[简体中文](README.md) · English**
 
-> Wind through bamboo. Sounds arise and pass; thoughts, too.
+> Every session is a walk along a mountain path. Sounds arise and pass; thoughts, too.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/demo-online-brightgreen)](https://shadowxx789.github.io/zenscape/)
@@ -11,7 +11,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![Web Audio](https://img.shields.io/badge/Web%20Audio%20API-native-FF6F00)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 
-## Verse
+## Verse (Bamboo Breath)
 
 ```text
 Where does the wind come from? Where does the water go?
@@ -23,27 +23,34 @@ If the mind itself is the Pure Land, why ask the road home?
 
 ---
 
-## What is BreezeScape?
+## What is One Journey?
 
-BreezeScape is a generative meditation soundscape PWA. It is neither a playlist nor a white-noise collection. Bamboo leaves, wind, a mountain stream, distant woodland birds, leaf drips, a close brook, distant temple bells, and the occasional guqin note all come from real recordings. But code decides when each sound appears, where it sits, and how loud it becomes. No two sessions unfold in quite the same way.
+**One Journey** (*Yīchéng* · 一程, formerly *BreezeScape*) is a generative meditation soundscape PWA. It is neither a playlist nor a white-noise mixer. Every sound comes from real field and instrument recordings, while code writes a reproducible, seeded score for when each sound appears, where it sits, and how loud it becomes. No two walks unfold in quite the same way.
 
-There is nothing you need to do. Choose a duration and close your eyes.
+Under the **One Journey** umbrella, each soundscape is an independent contemplative journey:
 
-The sound will walk its own journey.
+- **Bamboo Breath · 竹间息** (Scene 1, ✅ Live): Follows the passage of **time through a mountain day**—bamboo leaves, breeze, mountain stream, distant woodland birds, leaf drips, a close brook, distant temple bells, and guqin.
+- **Wind in Snow · 雪里风** (Scene 2, 🎧 In sourcing & prototyping): Follows **altitude across a high-mountain kora**—high-plateau breeze and pass gales, prayer flags, glacial river, unintelligible distant murmured mantras with yak bells passing by, a vajra bell at the pass, and frozen-lake silence (see [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md)).
+
+There is nothing you need to do. Choose a journey and a duration, then close your eyes.
+
+The sound will walk its own path.
 
 **→ [Try it online](https://shadowxx789.github.io/zenscape/)** (phone speakers are enough; headphones are optional; Chinese & English UI)
 
 ---
 
-## Choose only one thing
+## Minimal choices before you begin
 
-| Choice | Options |
+| Choice | Current live state & roadmap |
 |---|---|
+| Journey | **Bamboo Breath** is live; the Home UI is switching to the **One Journey** brand with a reserved slot for **Wind in Snow** |
 | Stay for | 5 · 10 · 20 · 30 minutes, or a custom duration from 1–180 minutes |
+| Density | Currently fixed to *Balanced* on launch; *Sparse* and *Full* will return to Home once audition-approved for **Bamboo Breath** |
 
-There are no modes, no density toggles, and no sliders. The balance and pacing were shaped through repeated listening sessions; fine-grained controls would only break them. Pick a duration, press play, and let the sound move on its own.
+There are no sliders. Balance and pacing are shaped through repeated listening sessions; fine-grained controls would only break them. Press play and let the sound move on its own.
 
-Each session is **One Journey** (*Yīchéng* · 一程), taking one of two paths depending on length:
+In the live first scene **Bamboo Breath** (*竹间息*), each session takes one of two paths depending on length:
 
 - **≥ 10 minutes (six stages)**: `Entering → Mist → Stream → Stillness → Bell → Returning` (`入山 → 见雾 → 听涧 → 安住 → 闻钟 → 归途`)
 - **< 10 minutes (three stages)**: `Stream → Stillness → Bell` (`听涧 → 安住 → 闻钟`)
@@ -129,7 +136,7 @@ Ink, mist, and negative space. The scenery recedes; the sound comes forward.
 2. Silence is material, not a bug.
 3. Sound is a metaphor for impermanence: arising → abiding → dissolving.
 
-> Endel helps you complete the task. **BreezeScape helps you forget it.**
+> Endel helps you complete the task. **One Journey helps you forget it.**
 
 No streaks. No “minutes this week.” No achievements.
 
@@ -151,12 +158,13 @@ No streaks. No “minutes this week.” No achievements.
 | Material residency foundation | `MaterialPool`; approximately 90MB of PCM released on leaving a session | ✅ 2026-11 |
 | Automatic deployment | Push to `main` triggers build, tests, lint, publication, and live hash verification | ✅ 2026-11 |
 | Bilingual UI | Full English translation, browser language prompt, and manual switcher | ✅ 2026-11 |
-| Journey · prototype & assets | 17 new recordings selected and exported (9.62 MB total audio); three-stage / six-stage arc and guqin C arrangement (with Returning echo) finalized in batch 8 | ✅ 2026-11 |
-| Journey · engine & UI live | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` port, staged residency, blind-test & 3-tier verification alignment, simplified Home & bilingual 6/3-stage UI shipped | ✅ 2026-12 |
+| Bamboo Breath · prototype & assets | 17 new recordings selected and exported (9.62 MB total audio); three-stage / six-stage arc and guqin C arrangement (with Returning echo) finalized in batch 8 | ✅ 2026-11 |
+| Bamboo Breath · engine & UI live | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` port, staged residency, blind-test & 3-tier verification alignment, simplified Home & bilingual 6/3-stage UI shipped | ✅ 2026-12 |
 | Real-device validation | Android phone speaker + locked-screen playback verified | ✅ 2026-12 |
+| Brand elevation & Scene 2 | Umbrella renamed **One Journey (一程)**, Scene 1 named **Bamboo Breath (竹间息)**, Scene 2 **Wind in Snow (雪里风)** sourcing underway | 🌿 In progress |
 | Sprint 2 · 3 · 5 | Responsive inputs, contemplative extensions, personalization | ✖ Closed |
 
-**One Journey (*Yīchéng*) is now the default live version** (see [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)).
+**Scene 1: Bamboo Breath (*Zhújiānxī*) is live as the default soundscape** (see [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) and the master plan in [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)).
 
 Append `?engine=v1` to the URL to revisit the original MVP synthesis engine for comparison.
 
@@ -167,8 +175,10 @@ Append `?engine=v1` to the URL to revisit the original MVP synthesis engine for 
 | Document | Contents |
 |---|---|
 | 🌐 [README.md](README.md) | 中文版 README |
+| 🏛️ [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md) | **One Journey master architecture & roadmap (current)** |
+| 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) | Scene 1 *Bamboo Breath*: three-stage / six-stage concept and constraints |
+| 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | Scene 2 *Wind in Snow*: Kailash kora design & sourcing list |
 | 🎧 [CREDITS.md](CREDITS.md) | Recording sources and licences |
-| 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) | Yicheng concept and constraints for three-stage / six-stage soundscapes |
 | ✅ [tools/verify/README.md](tools/verify/README.md) | C++6 reference rendering and sound-level acceptance |
 | 🗺️ [docs/ROADMAP.md](docs/ROADMAP.md) | The six-Sprint plan from May 2026, with a current-state preface |
 | 🔧 [docs/SPRINT_1_SPEC.md](docs/SPRINT_1_SPEC.md) | Sprint 1 synthesis upgrade specification (historical) |

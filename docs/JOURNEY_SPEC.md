@@ -1,7 +1,8 @@
-# 一程：按「入山 → 归途」编排的声景（构思稿）
+# 竹间息（Bamboo Breath）：按「入山 → 归途」编排的山林声景（原「一程」构思稿）
 
 > 草案 v0.3 · 2026-10-30 · **状态：已定稿上线**（2026-12-01 合入 `main` 部署，2026-12-03 Android 真机锁屏验收通过）
-> 终稿差异：首页一并取消「疏 · 中 · 满」，仅保留时长；六段英文名定为 `Entering · Mist · Stream · Stillness · Bell · Returning`；`?engine=v1` 合成引擎暂保留；安住段近溪维持 `-6 dB`。正文保留原始构思稿，实现参数以 `app/src/audio/v2/` 为准。
+> **2026-12-03 命名升格说明**：「**一程（One Journey）**」已升格为总项目名，旧英文名 `BreezeScape` 退役；本文所设计的山林六段/三段声景正式作为第一场景，定名「**竹间息（Bamboo Breath）**」（第二场景为「**雪里风 · Wind in Snow**」，见 [`KAILASH_SPEC.md`](KAILASH_SPEC.md)；整体规划与跨对话交接见 [`YICHENG_PLAN.md`](YICHENG_PLAN.md)）。「疏 · 满」两档接下来也将试听定稿并放回首页。
+> 首发差异：首页首发时暂隐藏了「疏 · 中 · 满」仅留时长；六段英文名定为 `Entering · Mist · Stream · Stillness · Bell · Returning`；`?engine=v1` 合成引擎暂保留；安住段近溪维持 `-6 dB`。下文保留 2026-10 原始构思稿措辞，实现参数以 `app/src/audio/v2/` 为准。
 > 来源：ROADMAP 第 7 节 Sprint 4「生成叙事剧本」，按 v2 引擎（真实录音 + 种子乐谱）重新设计。
 
 ---

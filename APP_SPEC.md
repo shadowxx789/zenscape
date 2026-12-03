@@ -1,6 +1,6 @@
 # ZenScape APP_SPEC
 
-> **历史档案（2026-10-28 注）**：这是 2026-05 的 MVP 规格，已完成。之后的变化：产品更名「竹间息 BreezeScape」；声音改为真实录音 + 种子乐谱（v2）；「设置：自然声强度、乐器强度、空间感、明亮度」四个滑杆已移除，换成开始前选的「疏 · 中 · 满」；时长另支持自定 1–180 分钟。现状见 [README](README.md)。
+> **历史档案（2026-12-03 更新注）**：这是 2026-05 的 MVP 规格，已完成。之后的变化：产品曾用名「竹间息 BreezeScape」，现总项目正式升格为「**一程 One Journey**」，「**竹间息 Bamboo Breath**」沉淀为第一场景名（第二场景「雪里风 Wind in Snow」筹备中）；声音改为真实录音 + 种子乐谱（v2）；四个滑杆已移除；时长支持自定 1–180 分钟。现状见 [README](README.md) 与 [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)。
 
 项目：禅音 ZenScape
 版本：v0.1 MVP

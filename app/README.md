@@ -1,6 +1,6 @@
 # app
 
-竹间息 BreezeScape 的前端（React 19 + TypeScript + Vite）。项目介绍见仓库根目录的 [README](../README.md)。
+一程（One Journey）的前端（React 19 + TypeScript + Vite；当前上线第一场景「竹间息 Bamboo Breath」，原名 BreezeScape）。项目介绍见仓库根目录的 [README](../README.md)，整体规划见 [docs/YICHENG_PLAN.md](../docs/YICHENG_PLAN.md)。
 
 ```bash
 npm install

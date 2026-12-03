@@ -1,8 +1,8 @@
-# 竹间息 BreezeScape
+# 一程 One Journey
 
 **简体中文 · [English](README_EN.md)**
 
-> 风过竹林，声声不住，念念不停。
+> 一次会话，就是走一段路。风过竹林，声声不住，念念不停。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/demo-online-brightgreen)](https://shadowxx789.github.io/zenscape/)
@@ -11,7 +11,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![Web Audio](https://img.shields.io/badge/Web%20Audio%20API-native-FF6F00)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
 
-## 偈
+## 偈（竹间息）
 
 ```text
 风从何处来，水向何处去。
@@ -22,11 +22,16 @@
 
 ---
 
-## 什么是竹间息
+## 什么是一程
 
-竹间息是一个生成式冥想声景 PWA。不是播放列表，也不是白噪声合集：竹叶、微风、山涧、远鸟、叶尖滴水、近溪、远寺的钟与古琴，全部来自真实录音；但什么时候响、从哪边来、多大声，每一次都由程序按随机种子重新编排。同一段声景不会出现第二次。
+**一程（One Journey）** 是一个生成式冥想声景 PWA（原名「竹间息 BreezeScape」，现「竹间息」沉淀为第一卷场景名）。它不是播放列表，也不是白噪声合集：每一境的声音全部来自真实录音，但什么时候响、从哪边来、多大声，每一次都由程序按随机种子重新编排。同一段路不会走第二次。
 
-你不需要做任何事。选一段时长，闭上眼睛。
+项目以「一段路」为母体，下设独立的自然声景子项目：
+
+- **竹间息 · Bamboo Breath**（第一场景，✅ 已上线）：写山中一日的**时间流转**——竹叶、微风、山涧、远鸟、叶尖滴水、近溪、远寺的钟与古琴。
+- **雪里风 · Wind in Snow**（第二场景，🎧 选材与试听筹备中）：写高原转山的**海拔起落**——高原轻风与山口阵风、经幡、雪水河、远处听不清字的低声真言与牦牛铃走过、金刚铃与冰湖寒空（见 [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md)）。
+
+你不需要做任何事。选定场景与时长，闭上眼睛。
 
 声音会自己走完一程。
 
@@ -34,15 +39,17 @@
 
 ---
 
-## 开始前只选一件事
+## 开始前的极简选择
 
-| 选择 | 选项 |
+| 选择 | 当前线上状态与演进 |
 |---|---|
+| 去哪一程 | 当前线上为 **竹间息（Bamboo Breath）**；首页即将切换总品牌为「一程」并预留 **雪里风（Wind in Snow）** 栏位 |
 | 留多久 | 5 · 10 · 20 · 30 分钟，或自定 1–180 分钟 |
+| 声音几分 | 线上首发固定「中」档；「竹间息」的 **疏 · 满** 两档经试听定稿后将放回首页 |
 
-没有模式，没有疏密档，也没有滑杆。声音的平衡与段落起伏是一轮轮试听调出来的，交给用户细调只会把它调坏；进入后只需按下播放，剩下的交给声音。
+没有滑杆。声音的平衡与段落起伏是一轮轮试听调出来的，交给用户细调只会把它调坏；进入后只需按下播放，剩下的交给声音。
 
-一次会话即「**一程**」，按时长自动分两种走法：
+在当前上线的第一场景 **「竹间息」** 中，按时长自动分两种走法：
 
 - **≥ 10 分钟（六段全程）**：`入山 → 见雾 → 听涧 → 安住 → 闻钟 → 归途`（英文：`Entering · Mist · Stream · Stillness · Bell · Returning`）
 - **< 10 分钟（短程三段）**：`听涧 → 安住 → 闻钟`（英文：`Stream · Stillness · Bell`）
@@ -128,7 +135,7 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 2. 留白是材料，不是 bug。
 3. 声音是无常的隐喻：升起 → 安住 → 消散。
 
-> Endel 帮你完成任务，**竹间息帮你忘掉任务**。
+> Endel 帮你完成任务，**一程帮你忘掉任务**。
 
 不做 streak，不做 minutes this week，不做 achievement。
 
@@ -150,12 +157,13 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 | 素材驻留基础 | `MaterialPool`；离开会话释放约 90MB PCM | ✅ 2026-11 |
 | 自动部署 | 推送 `main` 后构建、测试、lint、发布并校验线上 hash | ✅ 2026-11 |
 | 中英双语界面 | 完整英文翻译、浏览器语言轻提示与手动切换 | ✅ 2026-11 |
-| 一程 · 原型与素材 | 17 条新素材筛选与导出（全站 9.62 MB）；三段 / 六段、琴 C 编排（含归途余波）第 8 批试听定稿 | ✅ 2026-11 |
-| 一程 · 引擎与界面上线 | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` 移植、按段驻留、盲听与三档自动验收对齐、首页与六段/三段双语 UI 上线 | ✅ 2026-12 |
+| 竹间息 · 原型与素材 | 17 条新素材筛选与导出（全站 9.62 MB）；三段 / 六段、琴 C 编排（含归途余波）第 8 批试听定稿 | ✅ 2026-11 |
+| 竹间息 · 引擎与界面上线 | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` 移植、按段驻留、盲听与三档自动验收对齐、首页与六段/三段双语 UI 上线 | ✅ 2026-12 |
 | 真机验收 | Android 手机外放 + 锁屏播放验证通过 | ✅ 2026-12 |
+| 品牌升格与新卷筹备 | 总项目升格为「一程 One Journey」，首景定名「竹间息 Bamboo Breath」，二景「雪里风 Wind in Snow」启动选材 | 🌿 进行中 |
 | Sprint 2 · 3 · 5 | 响应式输入、禅式扩展、个性化 | ✖ 关闭 |
 
-**「一程」已作为线上默认版本上线**（详见 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)）。
+**第一场景「竹间息（Bamboo Breath）」已作为线上默认版本运行**（构思见 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)，整体演进规划见 [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)）。
 
 在线地址后加 `?engine=v1` 仍可回到 MVP 时期的合成引擎，作对比用。
 
@@ -166,8 +174,10 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 | 文档 | 内容 |
 |---|---|
 | 🌐 [README_EN.md](README_EN.md) | 英文版 README |
+| 🏛️ [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md) | **一程（One Journey）项目升格与整体演进规划（现行总纲）** |
+| 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) | 第一场景「竹间息」：三段 / 六段山林声景的构思与约束 |
+| 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | 第二场景「雪里风」：冈仁波齐转山声景设计稿与选材表 |
 | 🎧 [CREDITS.md](CREDITS.md) | 声音素材来源与授权 |
-| 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) | 一程：三段 / 六段声景的构思与约束 |
 | ✅ [tools/verify/README.md](tools/verify/README.md) | C++6 参考渲染与声音层验收方法 |
 | 🗺️ [docs/ROADMAP.md](docs/ROADMAP.md) | 2026-05 的六个 Sprint 规划（顶部有现状说明） |
 | 🔧 [docs/SPRINT_1_SPEC.md](docs/SPRINT_1_SPEC.md) | Sprint 1 施工图：合成声音升级（历史档案） |
