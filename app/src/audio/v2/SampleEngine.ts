@@ -17,6 +17,7 @@
  */
 import { AudioDiagnostics } from '../AudioDiagnostics'
 import type { RecentEvent } from '../AudioEngine'
+import { enablePlaybackAudioSession } from '../nowPlaying'
 import type { SchedulerParams } from '../scheduler'
 import { getModePreset } from '../soundscapes'
 import type { Mode } from '../../types'
@@ -99,6 +100,8 @@ export class SampleEngine {
   private _playing = false
   private _fading = false
   private fadeToken = 0
+  private playToken = 0
+  private onEndedCallback: (() => void) | null = null
 
   private _masterVolume = 0.48
   private _natureLevel = 0.62
@@ -135,6 +138,8 @@ export class SampleEngine {
   private streamFade: GainNode | null = null
   private streamSrcs: AudioBufferSourceNode[] = []
   private streamToken = 0
+  private streamStarted = false
+  private streamWake: (() => void) | null = null
   /** 诊断：渲染耗时 / 音频时长（前台、后台分开）；最小余量（已渲到 − 播放位置）；迟到段数 */
   readonly streamStats = { fgWall: 0, fgAudio: 0, bgWall: 0, bgAudio: 0, minLead: Infinity, late: 0 }
   /** 素材驻留池：解码结果只从这里进出（按段驻留见 JOURNEY_SPEC §5.1） */
@@ -174,6 +179,19 @@ export class SampleEngine {
     this.streamMode = on
   }
 
+  setOnEnded(cb: (() => void) | null): void {
+    this.onEndedCallback = cb
+  }
+
+  /** 当前会话真实已播放秒数（音频时钟为准，暂停或首段尚未出声时返回冻结位置） */
+  getElapsedSec(): number {
+    const limit = this.plan?.dur ?? this.durationSec
+    if (this._playing && !this._fading && this.ctx && (!this.streamMode || this.streamStarted)) {
+      return Math.max(this.offset, Math.min(limit, this.ctx.currentTime - this.t0))
+    }
+    return Math.max(0, Math.min(limit, this.offset))
+  }
+
   // ───────────────────────── 会话
 
   /** 新会话：新种子，从 0 秒开始。SessionView 挂载 / 再来一次时调用。疏密开始前定，播放中不改 */
@@ -195,8 +213,11 @@ export class SampleEngine {
   }
 
   async play(): Promise<void> {
+    const token = ++this.playToken
+    enablePlaybackAudioSession()
     await this.ensureRunning()
     await this.load()
+    if (this.playToken !== token) return
     this.stopImmediate()
     const ctx = this.ctx!
     const M = this.manifest!
@@ -223,6 +244,7 @@ export class SampleEngine {
   stop(): void {
     const fadeNode = this.graph?.fade ?? this.streamFade
     if (!this._playing || !this.ctx || !fadeNode) {
+      this.playToken++
       this._playing = false
       return
     }
@@ -230,7 +252,9 @@ export class SampleEngine {
     this._fading = true
     const ctx = this.ctx
     const now = ctx.currentTime
-    this.offset = Math.min(this.plan?.dur ?? 0, now - this.t0)
+    if (!this.streamMode || this.streamStarted) {
+      this.offset = Math.max(0, Math.min(this.plan?.dur ?? this.durationSec, now - this.t0))
+    }
     const fg = fadeNode.gain
     fg.cancelScheduledValues(now)
     fg.setValueAtTime(fg.value, now)
@@ -247,10 +271,15 @@ export class SampleEngine {
 
   /** 立即停声，记住暂停位置；进度由 prepareSession 重置 */
   stopImmediate(): void {
-    if (this.ctx && (this.graph || this.streamFade) && this._playing && !this._fading) {
-      this.offset = Math.max(0, Math.min(this.plan?.dur ?? 0, this.ctx.currentTime - this.t0))
+    if (this.ctx && (this.graph || this.streamFade) && this._playing && !this._fading && (!this.streamMode || this.streamStarted)) {
+      this.offset = Math.max(0, Math.min(this.plan?.dur ?? this.durationSec, this.ctx.currentTime - this.t0))
     }
+    this.playToken++
     this.streamToken++
+    this.streamStarted = false
+    const wake = this.streamWake
+    this.streamWake = null
+    wake?.()
     for (const src of this.streamSrcs) disconnectAll([src])
     this.streamSrcs = []
     if (this.streamFade) {
@@ -288,6 +317,15 @@ export class SampleEngine {
     this._playing = false
   }
 
+  private finishPlayback(): void {
+    if (!this._playing || this._fading) return
+    const limit = this.plan?.dur ?? this.durationSec
+    this.offset = limit
+    this._playing = false
+    this.stopImmediate()
+    this.onEndedCallback?.()
+  }
+
   dispose(): void {
     this.stopImmediate()
     this._diagnostics?.dispose()
@@ -300,8 +338,18 @@ export class SampleEngine {
     this.loading = null
   }
 
+  private isResumable(): boolean {
+    if (!this.ctx) return false
+    const state = this.ctx.state as string
+    return state === 'suspended' || state === 'interrupted'
+  }
+
   resumeContext(): void {
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => undefined)
+    enablePlaybackAudioSession()
+    if (this.isResumable()) this.ctx!.resume().catch(() => undefined)
+    const wake = this.streamWake
+    this.streamWake = null
+    wake?.()
   }
 
   // ───────────────────────── 滑杆（比例都相对于该模式的默认值：默认值 = 定稿声音）
@@ -408,8 +456,9 @@ export class SampleEngine {
   // ───────────────────────── 内部：加载
 
   private async ensureRunning(): Promise<void> {
+    enablePlaybackAudioSession()
     if (!this.ctx) this.initContext()
-    if (this.ctx!.state === 'suspended') await this.ctx!.resume()
+    if (this.isResumable()) await this.ctx!.resume()
   }
 
   private initContext(): void {
@@ -420,7 +469,14 @@ export class SampleEngine {
     this.ctx = new Ctor({ latencyHint: 'playback' })
     this._diagnostics = new AudioDiagnostics(this.ctx)
     this.ctx.addEventListener('statechange', () => {
-      if (this.ctx && this.ctx.state === 'suspended' && this._playing) this.ctx.resume().catch(() => undefined)
+      if (!this.ctx || !this._playing) return
+      if (this.isResumable()) {
+        this.ctx.resume().catch(() => undefined)
+      } else if (this.ctx.state === 'running') {
+        const wake = this.streamWake
+        this.streamWake = null
+        wake?.()
+      }
     })
   }
 
@@ -620,6 +676,7 @@ export class SampleEngine {
     fade.connect(ctx.destination)
     this.streamFade = fade
     const token = ++this.streamToken
+    this.streamStarted = false
     const st = this.streamStats
     Object.assign(st, { fgWall: 0, fgAudio: 0, bgWall: 0, bgAudio: 0, minLead: Infinity, late: 0 })
     const startF = Math.round(this.offset * sr)
@@ -628,6 +685,24 @@ export class SampleEngine {
     this._playing = true
     let t0: number | null = null
     let nextF = startF
+    const wake = () => {
+      const fn = this.streamWake
+      this.streamWake = null
+      fn?.()
+    }
+    const sleepOrWake = (ms: number) =>
+      new Promise<void>((resolve) => {
+        let settled = false
+        const done = () => {
+          if (settled) return
+          settled = true
+          clearTimeout(id)
+          if (this.streamWake === done) this.streamWake = null
+          resolve()
+        }
+        const id = setTimeout(done, ms)
+        this.streamWake = done
+      })
 
     // 第一段等到再返回（和实时引擎一样：play() 返回时已经开始出声）
     const step = async (first: boolean): Promise<boolean> => {
@@ -655,6 +730,7 @@ export class SampleEngine {
       if (t0 === null) {
         t0 = Math.ceil((ctx.currentTime + 0.1) * sr) / sr - startF / sr
         this.t0 = t0
+        this.streamStarted = true
         const at = t0 + startF / sr
         fade.gain.setValueAtTime(0, at)
         fade.gain.linearRampToValueAtTime(1, at + (startF > 0 ? 1.5 : 0.5))
@@ -675,6 +751,12 @@ export class SampleEngine {
         src.onended = () => {
           src.disconnect()
           this.streamSrcs = this.streamSrcs.filter((x) => x !== src)
+          if (this.streamToken !== token) return
+          if (nextF < durF) {
+            wake()
+          } else if (this.streamSrcs.length === 0 && this._playing && !this._fading) {
+            this.finishPlayback()
+          }
         }
         this.streamSrcs.push(src)
       }
@@ -684,11 +766,15 @@ export class SampleEngine {
     }
 
     await step(true)
+    if (this.streamToken !== token) return
     void (async () => {
       while (this.streamToken === token && nextF < durF) {
         const did = await step(false)
         if (this.streamToken !== token) return
-        if (!did) await new Promise((r) => setTimeout(r, 1000))
+        if (!did) await sleepOrWake(1000)
+      }
+      if (this.streamToken === token && nextF >= durF && this.streamSrcs.length === 0 && this._playing && !this._fading) {
+        this.finishPlayback()
       }
     })()
   }
@@ -782,6 +868,10 @@ export class SampleEngine {
   private tick(): void {
     if (!this.ctx || !this._playing) return
     const pos = this.ctx.currentTime - this.t0
+    if (this.plan && pos >= this.plan.dur) {
+      this.finishPlayback()
+      return
+    }
     this.scheduleUntil(pos + LOOKAHEAD)
     // 素材按段驻留：预取 [pos, pos+lead]，释放段尾淡出过的
     void this.ensureMaterial(pos, pos + SampleEngine.LAYER_LEAD)

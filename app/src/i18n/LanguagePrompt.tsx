@@ -16,11 +16,12 @@ export function LanguagePrompt() {
 
   if (!suggestedLanguage) return null
   const t = translations[suggestedLanguage].language
+  const brand = translations[suggestedLanguage].brand
 
   return (
     <aside className="language-prompt" role="dialog" aria-labelledby="language-prompt-title" aria-describedby="language-prompt-body">
       <button type="button" className="language-prompt-close" onClick={dismissSuggestion} aria-label={t.promptClose}>×</button>
-      <p className="language-prompt-kicker">BREEZESCAPE</p>
+      <p className="language-prompt-kicker">{brand.name}</p>
       <h2 id="language-prompt-title">{t.promptTitle}</h2>
       <p id="language-prompt-body">{t.promptBody}</p>
       <div className="language-prompt-actions">

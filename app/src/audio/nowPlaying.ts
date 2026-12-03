@@ -36,6 +36,21 @@ function quietWavUrl(): string {
 
 export type NowPlayingHandlers = { onPlay: () => void; onPause: () => void }
 
+type AudioSessionLike = { type: string }
+
+/** iOS Safari 17+：把音频会话切到 playback，静音键下与锁屏后才不会被系统压静音 */
+export function enablePlaybackAudioSession(): void {
+  if (typeof navigator === 'undefined') return
+  const nav = navigator as Navigator & { audioSession?: AudioSessionLike }
+  if (nav.audioSession && nav.audioSession.type !== 'playback') {
+    try {
+      nav.audioSession.type = 'playback'
+    } catch {
+      /* 不支持或被浏览器策略拒绝时静默忽略 */
+    }
+  }
+}
+
 export function updateNowPlaying(title: string, artist: string): void {
   if (!('mediaSession' in navigator)) return
   const icon = `${import.meta.env.BASE_URL}icons/icon-512x512.png`
@@ -47,7 +62,8 @@ export function updateNowPlaying(title: string, artist: string): void {
 }
 
 /** 在用户点播放的那一下调用（要用户手势才能 play） */
-export async function startNowPlaying(title: string, handlers: NowPlayingHandlers, artist = '竹间息'): Promise<void> {
+export async function startNowPlaying(title: string, handlers: NowPlayingHandlers, artist = '一程'): Promise<void> {
+  enablePlaybackAudioSession()
   if (!el) {
     url = quietWavUrl()
     el = new Audio(url)

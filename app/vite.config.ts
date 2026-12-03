@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'prompt', // 不自动接管，避免会话中页面被重置
       includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
-        name: '竹间息 BreezeScape',
-        short_name: '竹间息',
-        description: '风过竹林，声声不住，念念不停。生成式冥想声景。',
+        name: '一程 One Journey',
+        short_name: '一程',
+        description: '一次会话，就是走一段路。生成式冥想声景。',
         theme_color: '#0c110e',
         background_color: '#0c110e',
         display: 'standalone',

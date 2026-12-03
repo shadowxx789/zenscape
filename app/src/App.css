@@ -136,16 +136,17 @@
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 19px;
-  letter-spacing: 0.2em;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.24em;
 }
 
 .brand-sub {
-  margin-left: 17px;
-  padding-left: 17px;
+  margin-left: 18px;
+  padding-left: 18px;
   border-left: 1px solid var(--border);
   color: var(--text);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.22em;
 }
 
@@ -267,7 +268,11 @@
   background: transparent;
 }
 
-html[lang='en'] .brand-name,
+html[lang='en'] .brand-name {
+  font-size: 23px;
+  letter-spacing: 0.02em;
+}
+
 html[lang='en'] .hero-panel h1 {
   letter-spacing: 0.015em;
 }
@@ -280,9 +285,23 @@ html[lang='en'] .hero-copy .nowrap {
   white-space: normal;
 }
 
-html[lang='en'] .selector-heading h2,
-html[lang='en'] .start-button {
+html[lang='en'] .selector-heading h2 {
   letter-spacing: 0.06em;
+}
+
+html[lang='en'] .start-button {
+  gap: 12px;
+  padding: 0 18px;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+
+html[lang='en'] .start-button > span {
+  white-space: nowrap;
+}
+
+html[lang='en'] .start-meta {
+  letter-spacing: 0.03em;
 }
 
 .home-layout {
@@ -371,6 +390,52 @@ html[lang='en'] .start-button {
 .density-grid {
   grid-template-columns: repeat(3, 1fr);
   border-bottom: 1px solid var(--border);
+}
+
+.scene-grid {
+  grid-template-columns: repeat(2, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.scene-option {
+  padding: 8px 4px 20px;
+  white-space: nowrap;
+}
+
+.scene-option.is-selected .option-label::after {
+  bottom: -10px;
+}
+
+.scene-option.is-upcoming {
+  color: rgba(205, 208, 196, 0.36);
+  cursor: default;
+}
+
+.scene-option.is-upcoming:hover {
+  color: rgba(205, 208, 196, 0.36);
+}
+
+.scene-status {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(205, 208, 196, 0.34);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+html[lang='en'] .scene-option .option-label {
+  font-size: 17px;
+  letter-spacing: 0.025em;
+}
+
+html[lang='en'] .scene-status {
+  letter-spacing: 0.06em;
 }
 
 .density-grid .option-label {
@@ -760,7 +825,7 @@ html[lang='en'] .start-button {
 .session-wordmark {
   color: var(--text-h);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 18px;
   letter-spacing: 0.24em;
 }
 
@@ -943,6 +1008,33 @@ html[lang='en'] .zen-quote {
 .session-play-button:hover {
   border-color: var(--accent);
   background: rgba(200, 185, 145, 0.12);
+}
+
+.session-play-button:disabled {
+  cursor: default;
+}
+
+.session-play-button:disabled:hover {
+  border-color: var(--accent-border);
+  background: rgba(12, 17, 14, 0.24);
+}
+
+.session-wake-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.72;
+  animation: wake-breath 2.4s ease-in-out infinite;
+}
+
+.session-view.is-starting .session-play-button {
+  border-color: rgba(200, 185, 145, 0.34);
+}
+
+@keyframes wake-breath {
+  0%, 100% { opacity: 0.34; transform: scale(0.84); }
+  50% { opacity: 0.92; transform: scale(1.16); }
 }
 
 .session-play-button svg {
@@ -1150,8 +1242,9 @@ summary:focus-visible {
     -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000);
     mask-image: linear-gradient(180deg, transparent, #000 22%, #000);
   }
-  .brand-name { font-size: 17px; }
-  .brand-sub { margin-left: 12px; padding-left: 12px; font-size: 8px; }
+  .brand-name { font-size: 23px; letter-spacing: 0.2em; }
+  html[lang='en'] .brand-name { font-size: 20px; letter-spacing: 0.02em; }
+  .brand-sub { margin-left: 14px; padding-left: 14px; font-size: 9px; }
   .header-note { display: none; }
   .language-prompt {
     right: 16px;
@@ -1171,8 +1264,11 @@ summary:focus-visible {
   .hero-copy br { display: none; }
   .selector-block { margin-bottom: 24px; }
   .option-label { font-size: 18px; }
+  html[lang='en'] .scene-option .option-label { font-size: 16px; }
   .duration-pill { font-size: 17px; }
   .start-button { min-height: 58px; }
+  html[lang='en'] .start-button { padding: 0 16px; font-size: 14px; letter-spacing: 0.02em; }
+  html[lang='en'] .start-meta { font-size: 10px; letter-spacing: 0.02em; }
   .home-footer { padding-top: 4px; }
 
   .session-view {
@@ -1213,6 +1309,7 @@ summary:focus-visible {
   .selector-block { margin-bottom: 14px; }
   .selector-heading { margin-bottom: 4px; }
   .option-card { min-height: 42px; padding-bottom: 10px; }
+  .scene-option { padding-bottom: 18px; }
   .duration-pill { min-height: 40px; }
   .mode-description { min-height: 0; margin-top: 7px; }
   .start-button { min-height: 52px; }
@@ -1227,6 +1324,7 @@ summary:focus-visible {
   }
 
   .orb-breath,
+  .session-wake-dot,
   .home-landscape,
   .session-view {
     animation: none !important;

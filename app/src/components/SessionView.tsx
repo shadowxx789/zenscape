@@ -47,6 +47,7 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
   const { language, t } = useI18n()
   const totalSeconds = duration * 60
   const [remaining, setRemaining] = useState(totalSeconds)
+  const [isStarting, setIsStarting] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
   const [hasStarted, setHasStarted] = useState(false)
   const [isFinished, setIsFinished] = useState(false)
@@ -56,6 +57,11 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
   const [isLive, setIsLive] = useState(false)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const orbRef = useRef<HTMLDivElement>(null)
+  const playRequestIdRef = useRef(0)
+  const closingRef = useRef(false)
+  const finishedRef = useRef(false)
+  const fallbackStartMsRef = useRef(0)
+  const fallbackBaseElapsedRef = useRef(0)
 
   const clearTimer = useCallback(() => {
     if (intervalRef.current !== null) {
@@ -64,35 +70,67 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
     }
   }, [])
 
-  // 倒计时
+  const invalidatePlay = useCallback(() => {
+    playRequestIdRef.current += 1
+  }, [])
+
+  const finishSession = useCallback(() => {
+    if (finishedRef.current) return
+    finishedRef.current = true
+    clearTimer()
+    setIsStarting(false)
+    setIsPlaying(false)
+    setIsIdle(false)
+    setIsFinished(true)
+    setRemaining(0)
+    if (audioEngine.playing) audioEngine.stop()
+    stopNowPlaying()
+  }, [clearTimer])
+
+  const finishSessionRef = useRef(finishSession)
+  useEffect(() => { finishSessionRef.current = finishSession })
+
+  const readElapsed = useCallback(() => {
+    if (typeof audioEngine.getElapsedSec === 'function') {
+      const sec = audioEngine.getElapsedSec()
+      if (Number.isFinite(sec)) return sec
+    }
+    return fallbackBaseElapsedRef.current + (Date.now() - fallbackStartMsRef.current) / 1000
+  }, [])
+
+  const syncClock = useCallback(() => {
+    const elapsedSec = readElapsed()
+    const next = Math.max(0, Math.ceil(totalSeconds - elapsedSec))
+    if (next <= 0 || elapsedSec >= totalSeconds) {
+      finishSession()
+      return
+    }
+    setRemaining((prev) => (prev === next ? prev : next))
+  }, [finishSession, readElapsed, totalSeconds])
+
+  // 倒计时：对齐音频引擎真实播放时钟，避免锁屏 setInterval 节流漂移
   useEffect(() => {
     if (!isPlaying) return
-    intervalRef.current = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          clearTimer()
-          setIsPlaying(false)
-          setIsFinished(true)
-          audioEngine.stop()
-          stopNowPlaying()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
+    intervalRef.current = setInterval(syncClock, 250)
     return clearTimer
-  }, [isPlaying, clearTimer])
+  }, [isPlaying, syncClock, clearTimer])
 
-  // 新会话：新种子、从头开始（一程定稿中档）。卸载清理
+  // 新会话：新种子、从头开始（竹间息定稿中档）。卸载清理
   useEffect(() => {
+    finishedRef.current = false
+    closingRef.current = false
+    fallbackBaseElapsedRef.current = 0
+    audioEngine.setOnEnded?.(() => finishSessionRef.current())
     if (audioEngine.prepareSession) audioEngine.prepareSession('meditate', totalSeconds, 'mid')
     else audioEngine.setMode('meditate')
     return () => {
+      invalidatePlay()
+      audioEngine.setOnEnded?.(null)
       audioEngine.stopImmediate()
       audioEngine.unloadMaterial?.() // 素材按段驻留：离开会话视图即释放（≈90MB PCM）
       stopNowPlaying()
     }
-  }, [totalSeconds])
+  }, [totalSeconds, invalidatePlay])
 
   // 播放中一段时间无操作：文字渐隐，只留圆环；任何触碰再浮现
   useEffect(() => {
@@ -111,40 +149,62 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
     }
   }, [isPlaying])
 
-  // 页面回到前台时恢复 AudioContext（浏览器会在后台挂起它）
+  // 页面回到前台时恢复 AudioContext（含 WebKit interrupted）并立刻对齐倒计时
   useEffect(() => {
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible' && isPlaying) {
+    const handleWake = () => {
+      if (document.visibilityState !== 'visible') return
+      if (isPlaying) {
         audioEngine.resumeContext()
+        syncClock()
       }
     }
-    document.addEventListener('visibilitychange', handleVisibility)
-    return () => document.removeEventListener('visibilitychange', handleVisibility)
-  }, [isPlaying])
+    document.addEventListener('visibilitychange', handleWake)
+    window.addEventListener('pageshow', handleWake)
+    return () => {
+      document.removeEventListener('visibilitychange', handleWake)
+      window.removeEventListener('pageshow', handleWake)
+    }
+  }, [isPlaying, syncClock])
+
+  const nowPlayingTitle = `${t.scenes.bamboo.name} · ${t.duration.minutes(duration)}`
 
   const handlePlayPause = async () => {
-    if (isFinished) return
+    if (isFinished || isClosing || isStarting) return
     if (isPlaying) {
+      if (typeof audioEngine.getElapsedSec !== 'function') {
+        fallbackBaseElapsedRef.current += (Date.now() - fallbackStartMsRef.current) / 1000
+      }
       setIsPlaying(false)
       setIsIdle(false)
       audioEngine.stop()
       pauseNowPlaying()
       return
     }
-    // 按下即退景：不等样本加载，失败时恢复原状态
+    // 等首段就绪真正出声后再扣秒；加载期保持极轻「声醒」过渡
+    const reqId = ++playRequestIdRef.current
     const wasStarted = hasStarted
     try {
-      setIsPlaying(true)
-      setHasStarted(true)
+      setIsStarting(true)
       setErrorMessage(null)
-      // 状态栏 / 锁屏卡片；它的播放 / 暂停按钮走同一个入口
-      void startNowPlaying(`${t.journey.name} · ${t.duration.minutes(duration)}`, {
+      // 状态栏 / 锁屏卡片；它的播放 / 暂停按钮走同一个入口（需在用户手势中启动）
+      void startNowPlaying(nowPlayingTitle, {
         onPlay: () => void playPauseRef.current(),
         onPause: () => void playPauseRef.current(),
       }, t.brand.name)
       await audioEngine.play()
+      if (playRequestIdRef.current !== reqId || closingRef.current) {
+        audioEngine.stopImmediate()
+        stopNowPlaying()
+        return
+      }
+      fallbackStartMsRef.current = Date.now()
+      setIsStarting(false)
+      setIsPlaying(true)
+      setHasStarted(true)
     } catch (err) {
+      if (playRequestIdRef.current !== reqId) return
       stopNowPlaying()
+      setIsStarting(false)
       setIsPlaying(false)
       setHasStarted(wasStarted)
       const message = err instanceof Error ? err.message : ''
@@ -164,14 +224,19 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
   // 播放中切换语言时，只更新系统媒体卡片，不重排或重启声音。
   useEffect(() => {
     if (isPlaying) {
-      updateNowPlaying(`${t.journey.name} · ${t.duration.minutes(duration)}`, t.brand.name)
+      updateNowPlaying(nowPlayingTitle, t.brand.name)
     }
-  }, [isPlaying, duration, t])
+  }, [isPlaying, nowPlayingTitle, t.brand.name])
 
   const handleReturn = () => {
     if (isClosing) return
+    playRequestIdRef.current++
+    closingRef.current = true
+    setIsStarting(false)
+    setIsPlaying(false)
     setIsClosing(true)
     if (audioEngine.playing) audioEngine.stop()
+    else audioEngine.stopImmediate()
     stopNowPlaying()
     window.setTimeout(() => {
       audioEngine.stopImmediate()
@@ -180,12 +245,17 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
   }
 
   const handleRestart = () => {
+    playRequestIdRef.current++
+    finishedRef.current = false
+    fallbackBaseElapsedRef.current = 0
     audioEngine.stopImmediate()
     stopNowPlaying()
+    audioEngine.setOnEnded?.(() => finishSessionRef.current())
     if (audioEngine.prepareSession) audioEngine.prepareSession('meditate', totalSeconds, 'mid')
     else audioEngine.setMode('meditate')
     setRemaining(totalSeconds)
     setIsFinished(false)
+    setIsStarting(false)
     setIsPlaying(false)
     setHasStarted(false)
     setErrorMessage(null)
@@ -204,6 +274,7 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
     <main
       className={[
         'session-view',
+        isStarting && 'is-starting',
         isPlaying && 'is-playing',
         hasStarted && 'has-started',
         isFinished && 'is-finished',
@@ -257,7 +328,7 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
 
       <section className="session-stage" aria-labelledby="session-title">
         <h1 id="session-title" className="session-title">
-          {t.journey.name}
+          {t.scenes.bamboo.name}
         </h1>
 
         <div className="session-orb" ref={orbRef}>
@@ -290,6 +361,8 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
 
         {isFinished ? (
           <p className="session-copy">{t.session.finishedCopy}</p>
+        ) : isStarting ? (
+          <p className="session-copy">{t.session.startingCopy}</p>
         ) : isPlaying ? (
           <p className="session-copy">{t.session.playingCopy}</p>
         ) : (
@@ -313,16 +386,22 @@ export function SessionView({ duration, onReturn }: SessionViewProps) {
               type="button"
               className="session-play-button"
               onClick={handlePlayPause}
+              disabled={isStarting}
+              aria-busy={isStarting}
               aria-pressed={isPlaying}
-              aria-label={isPlaying ? t.session.pauseLabel : t.session.playLabel}
+              aria-label={isStarting ? t.session.startingLabel : isPlaying ? t.session.pauseLabel : t.session.playLabel}
             >
-              {isPlaying ? (
+              {isStarting ? (
+                <span className="session-wake-dot" aria-hidden="true" />
+              ) : isPlaying ? (
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12" /></svg>
               ) : (
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 9 6-9 6Z" /></svg>
               )}
             </button>
-            <span className="session-play-label">{isPlaying ? t.session.pause : t.session.play}</span>
+            <span className="session-play-label">
+              {isStarting ? t.session.starting : isPlaying ? t.session.pause : t.session.play}
+            </span>
           </div>
         )}
       </section>

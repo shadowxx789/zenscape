@@ -40,8 +40,11 @@ export function DiagnosticsPanel() {
     }
   }, [expanded])
 
-  // Only render during development
-  if (!import.meta.env.DEV) {
+  // 仅在 URL 显式带 ?diag=1 时显示诊断面板（避免平常界面出现浮窗）
+  const diagEnabled =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('diag') === '1'
+  if (!diagEnabled) {
     return null
   }
 

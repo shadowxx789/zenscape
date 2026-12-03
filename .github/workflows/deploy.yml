@@ -54,21 +54,35 @@ jobs:
             n=$(git diff --cached --name-only | wc -l)
             echo "gh-pages 变更 $n 个文件"
             git commit -q -m "deploy: $(git -C "$GITHUB_WORKSPACE" log -1 --format='%h %s' main)"
+            target_sha=$(git rev-parse HEAD)
             git push origin HEAD:gh-pages
-            echo "等 Pages 构建…"
+            echo "等 Pages 构建 (${target_sha:0:7})…"
             for i in $(seq 1 20); do
-              st=$(gh api "repos/shadowxx789/zenscape/pages/builds/latest" --jq .status || echo unknown)
-              case "$st" in
-                built)    echo "Pages 构建完成"; break ;;
-                errored)  echo "Pages 构建失败"; exit 1 ;;
-              esac
-              if [ "$i" = 20 ]; then echo "Pages 构建超时（5 分钟）"; exit 1; fi
+              IFS=$'\t' read -r sha st < <(
+                gh api "repos/shadowxx789/zenscape/pages/builds/latest" \
+                  --jq '[.commit // "", .status // "unknown"] | @tsv' || printf '\tunknown\n'
+              )
+              if [ "$sha" = "$target_sha" ]; then
+                case "$st" in
+                  built)   echo "Pages 构建完成 (${sha:0:7})"; break ;;
+                  errored) echo "Pages 构建失败 (${sha:0:7})"; exit 1 ;;
+                esac
+              fi
+              if [ "$i" = 20 ]; then
+                echo "Pages 构建超时（5 分钟，latest=${sha:-none} status=${st:-unknown}）"
+                exit 1
+              fi
               sleep 15
             done
           fi
-          # 线上校验：index 引用的产物必须等于 dist
+          # 线上校验：index 引用的产物必须等于 dist（给 CDN 边缘缓存一点刷新余量）
           local_h=$(grep -o 'assets/[A-Za-z0-9._-]*' "$GITHUB_WORKSPACE/app/dist/index.html" | sort -u)
-          live_h=$(curl -fsS "$LIVE" | grep -o 'assets/[A-Za-z0-9._-]*' | sort -u)
+          live_h=""
+          for j in $(seq 1 6); do
+            live_h=$(curl -fsS -H 'Cache-Control: no-cache' "$LIVE" | grep -o 'assets/[A-Za-z0-9._-]*' | sort -u)
+            if [ "$local_h" = "$live_h" ]; then break; fi
+            if [ "$j" -lt 6 ]; then sleep 5; fi
+          done
           if [ "$local_h" = "$live_h" ]; then
             echo "线上 index 与 dist 一致"
             printf '%s\n' "$live_h" | sed 's/^/  /'

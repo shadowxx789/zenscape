@@ -25,6 +25,10 @@ export interface Engine {
   prepareSession?(mode: Mode, durationSec: number, density?: Density): void
   /** 素材按段驻留（仅 v2）：离开会话视图时释放解码 PCM，≈90MB 还给系统 */
   unloadMaterial?(): void
+  /** 当前会话真实已播放秒数（以音频时钟为准；暂停时返回冻结位置） */
+  getElapsedSec?(): number
+  /** 会话自然播完时的回调（即使后台 / 锁屏定时器被节流也能由音频 onended 触发） */
+  setOnEnded?(cb: (() => void) | null): void
   play(): Promise<void>
   stop(): void
   stopImmediate(): void

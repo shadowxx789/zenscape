@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { DurationSelector } from './components/DurationSelector'
+import { SceneSelector, type SceneId } from './components/SceneSelector'
 import { SessionView } from './components/SessionView'
 import { DEFAULT_PREFS, loadPreferences, resetPreferences, savePreferences } from './storage/preferenceStore'
 import heroImage from './assets/zen-bamboo-stream.jpg'
@@ -13,6 +14,7 @@ import { LivingBackdrop } from './components/livingBackdrop/LivingBackdrop'
 import { useI18n } from './i18n/I18nContext'
 import { LanguageSwitcher } from './i18n/LanguageSwitcher'
 import { LanguagePrompt } from './i18n/LanguagePrompt'
+import { usePwaAutoUpdate } from './pwa/usePwaAutoUpdate'
 
 /** 读首页 <img> 实际用的图和 object-position，让动态层与静态层完全对齐 */
 const homeImg = () => document.querySelector<HTMLImageElement>('.home-landscape')
@@ -28,6 +30,7 @@ const homeFocus = (): [number, number] => {
 }
 
 const saved = loadPreferences()
+const ACTIVE_SCENE: SceneId = 'bamboo'
 
 /** 首页淡出的时长；之后计时页再自己淡入 */
 const ENTER_MS = 900
@@ -35,10 +38,13 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 function App() {
   const { t } = useI18n()
+  const scene = t.scenes[ACTIVE_SCENE]
   const [duration, setDuration] = useState(saved.duration)
   const [isSessionActive, setIsSessionActive] = useState(false)
   const [isLeavingHome, setIsLeavingHome] = useState(false)
   const [homeLive, setHomeLive] = useState(false)
+
+  usePwaAutoUpdate(!isSessionActive && !isLeavingHome)
 
   useEffect(() => {
     savePreferences({ duration })
@@ -93,23 +99,24 @@ function App() {
           <div className="home-layout">
             <section className="hero-panel" aria-labelledby="app-title">
               <div className="hero-content">
-                <p className="section-kicker">{t.home.kicker}</p>
-                <h1 id="app-title">{t.home.titleFirst}<br />{t.home.titleSecond}</h1>
+                <p className="section-kicker">{scene.kicker}</p>
+                <h1 id="app-title">{scene.titleFirst}<br />{scene.titleSecond}</h1>
                 <p className="hero-copy">
-                  <span className="nowrap">{t.home.copyFirstA}</span><span className="nowrap">{t.home.copyFirstB}</span><br />
-                  <span className="nowrap">{t.home.copySecondA}</span><span className="nowrap">{t.home.copySecondB}</span>
+                  <span className="nowrap">{scene.copyFirstA}</span><span className="nowrap">{scene.copyFirstB}</span><br />
+                  <span className="nowrap">{scene.copySecondA}</span><span className="nowrap">{scene.copySecondB}</span>
                 </p>
               </div>
             </section>
 
             <section className="setup-panel" aria-label={t.home.setupLabel}>
+              <SceneSelector value={ACTIVE_SCENE} />
               <DurationSelector value={duration} onChange={setDuration} />
 
               <div className="home-actions">
                 <button type="button" className="start-button" onClick={handleEnter}>
                   <span>{t.home.start}</span>
                   <span className="start-meta">
-                    {t.journey.name} · {t.duration.minutes(duration)}
+                    {scene.name} · {t.duration.minutes(duration)}
                   </span>
                 </button>
                 <button
