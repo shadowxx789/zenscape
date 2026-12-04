@@ -1,6 +1,6 @@
 # 雪里风（Wind in Snow）素材清单
 
-> v0.2 · 2026-12-03 · 配套 [`KAILASH_SPEC.md`](KAILASH_SPEC.md)（总项目「一程 · One Journey」第二场景「雪里风 · Wind in Snow」）
+> v0.3 · 2026-12-04 · v0.3：第 5 类念诵改为 Eric 自录，不再找 · 配套 [`KAILASH_SPEC.md`](KAILASH_SPEC.md)（总项目「一程 · One Journey」第二场景「雪里风 · Wind in Snow」）
 > 给找素材的对话用。找到后按第 4 节格式回填，第一批单层试听按第 5 节出。
 
 ## 1. 硬规矩
@@ -19,7 +19,7 @@
 | 2 | 山口大风 | 4 | 大、低沉、厚、带呼啸；阵风有起伏和空隙 | 2–5 kHz 尖细刮擦声、话筒喷风噗噗声、持续不变的风墙 | 必须 | 4–6 |
 | 3 | 经幡 | 4（1、6 可远远带一点） | 布在风里轻到中等地抖动，最好是成片的 | 啪啪猛抽、单面大旗、旗杆金属碰撞 | 必须 | 3–5 |
 | 4 | 雪水河 | 2（6 用小一点的溪） | 宽、远、低沉、平缓的河 | 瀑布轰鸣、近处湍急水花、浴室水龙头式的近声 | 必须 | 3–5 |
-| 5 | 低声念诵 | 1、2、6 | 单人或两三个人，低声念六字真言或祈祷；最好干净近录（后期我们加距离） | 说话聊天、笑、扩音器、齐声唱经、带乐器 | 必须 | 4–6 |
+| 5 | ~~低声念诵~~ | 1、2、6 | **不找了。Eric 自录六字真言**，要求和处理见 `KAILASH_SPEC.md` §4.2 | — | — | 0 |
 | 6 | 牦牛/马铃 | 1、2、6 | 一队牲口的铃，叮当随步，可远可近 | 牛棚、人吆喝、车 | 必须 | 3–5 |
 | 7 | 转经筒小铃 | 3、6 收尾 | 转经筒顶上小铃，一圈一声；或单独一声带长尾音 | 转经筒的木轴吱嘎声太重的 | 必须 | 3–5 |
 | 8 | 寺院藏铃 | 3 | 远处一声，铜质，带空间尾音 | 颂钵、风铃串、明亮的小清脆铃 | 必须 | 3–5 |
@@ -34,9 +34,9 @@
 
 | ID | 作者 | 标题 / 内容 | 授权 | 可能用作 | 备注 |
 |---|---|---|---|---|---|
-| [421201](https://freesound.org/people/Lenguaverde/sounds/421201/) | Lenguaverde | Tibet - Praying：一位低沉男声用藏语祈祷 | CC0 | 5 低声念诵 | 只有 15 秒，偏短 |
+| [421201](https://freesound.org/people/Lenguaverde/sounds/421201/) | Lenguaverde | Tibet - Praying：一位低沉男声用藏语祈祷 | CC0 | ~~5 低声念诵~~ | 第 5 类已改自录，不用 |
 | [643531](https://freesound.org/people/soundandmelodies/sounds/643531/) | soundandmelodies | 尼泊尔木斯塘 Kagbeni，经幡、强风、近处河 | CC0 | 2 / 3 | 河在近处，可能拆不开 |
-| [440242](https://freesound.org/people/kevp888/sounds/440242/) | kevp888 | 喜马拉雅寺院僧人祈祷诵经 | CC BY 4.0 | 5（备选） | 是寺内群诵，偏离「路人」 |
+| [440242](https://freesound.org/people/kevp888/sounds/440242/) | kevp888 | 喜马拉雅寺院僧人祈祷诵经 | CC BY 4.0 | ~~5（备选）~~ | 第 5 类已改自录，不用 |
 | [440228](https://freesound.org/people/kevp888/sounds/440228/) | kevp888 | 喜马拉雅寺院诵经 + 鼓、号、铃 | CC BY 4.0 | 8（截铃） | 混了鼓号，大概率只能截片段 |
 | [151808](https://freesound.org/people/RTB45/sounds/151808/) | RTB45 | 不丹 Pana Lhakhang 转经筒 + 诵经 | CC BY 4.0 | 7 | 需听有没有小铃 |
 | [553796](https://freesound.org/people/itinerantmonk108/sounds/553796/) | itinerantmonk108 | 手持转经筒（Tascam 24bit/44.1） | CC0 | 7 | 17 秒，需听有无铃 |
@@ -62,7 +62,7 @@
 ## 5. 第一批试听怎么出
 
 - 每类 3–6 条候选，每条截 18 秒最稳的窗口，手机外放模拟（HP 300 Hz 4 阶 + LP 9 kHz）下响度对齐；同类拼一条，条间空 2 秒。
-- 第 5 类（念诵）额外各出一条「加距离 + 左右走过」的处理版，因为原样听不出它在场景里的样子。
+- 第 5 类（念诵）不在本批：等 Eric 录好后单独出一批「多路人经过」处理试听（`KAILASH_SPEC.md` §4.2.3）。
 - 上传夸克 `Hermes/雪里风试听_第1批_YYYYMMDD`（若沿用旧目录 `雪山试听_第1批_YYYYMMDD` 需在清单注明），文件名 `<序号>_<中文类名><编号>.mp3`，附 `清单.txt`（每条的来源、作者、授权、URL、回复格式）。上传后重新搜索，核对文件夹唯一、条数对得上。
 - 下载原始文件要 Freesound 登录：走 `zenscape-sound-audition` skill 里「下载原始文件」那条验证过的路线（Cookie 拷贝 + curl），别用浏览器批量点下载。
 - 原始文件放 `ab-demo/kailash/src_orig/`，预览 mp3 放 `ab-demo/kailash/src/`，两处不混。
