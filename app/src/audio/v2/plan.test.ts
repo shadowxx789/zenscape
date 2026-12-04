@@ -322,6 +322,25 @@ describe.each(DURS)('journey structure @ %ss', (dur) => {
     }
   })
 
+  it('入山开场不空太久：底升到全场 p90 − 15 dB 不晚于 68 s（六段走法；Eric 2026-12-04）', () => {
+    if (!six) return
+    for (const p of ps) {
+      const R = p.ctrlRate
+      const b = Math.max(35 + 60, Math.floor(p.endBell) - 10)
+      const e: number[] = []
+      for (let s = 0; s < b; s++) {
+        let acc = 0
+        for (let k = 0; k < R; k++) acc += Math.pow(10, (p.bedPhoneDb[s * R + k] + p.bedOutDb[s * R + k]) / 10)
+        e.push(10 * Math.log10(acc / R))
+      }
+      const s = e.slice(35).sort((x, y) => x - y)
+      const p90 = s[Math.floor((s.length - 1) * 0.9)]
+      const reach = e.findIndex((v) => v >= p90 - 15)
+      expect(reach).toBeGreaterThanOrEqual(0)
+      expect(reach).toBeLessThanOrEqual(68)
+    }
+  })
+
   it('bed stays sparse but never silent: p3−p90 of modelled loudness in (−24, −12) dB', () => {
     for (const p of ps) {
       const R = p.ctrlRate

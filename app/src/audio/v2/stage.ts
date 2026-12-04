@@ -229,6 +229,14 @@ export const THREE: readonly [StageName, number][] = [
   ['闻钟', 1.0],
 ]
 export const STAGE_LAYERS = ['wind', 'water', 'air', 'birds', 'drips', 'brook', 'insects'] as const
+
+/**
+ * 入山的风与水最多用这么多秒按原形状升完，之后停在入山的电平；段长、远鸟、空气层仍按整段进度走。
+ * 入山不长于它的场次（15 分钟档入山至多 99 s）曲线与原来一字不差。
+ * 门槛（Eric，2026-12-04）：六段走法开场底升到「全场 p90 − 15 dB」不晚于 68 s。
+ * 116 s 实测 15–90 分钟 × 40 种子最慢 65 s；118 s 起有场次到 69 s。
+ */
+export const RUSHAN_RISE_MAX_SEC = 116
 export type StageLayer = (typeof STAGE_LAYERS)[number]
 
 /** 该段（在这次走法里）的定义：三段走法的听涧用 TINGJIAN_SHORT */
@@ -327,9 +335,11 @@ export function stageCurves(dur: number, stages: readonly Stage[]): StageCurves 
       }
       const a = st.start
       const b = st.end
+      // 入山风水：段比上限长时按比例压快进度，升完即停在 p = 1 的电平
+      const speed = st.name === '入山' && (layer === 'wind' || layer === 'water') ? Math.max(1, (b - a) / RUSHAN_RISE_MAX_SEC) : 1
       for (let i = 0; i < nc; i++) {
         const p = clamp((tc[i] - a) / (b - a), 0, 1)
-        const v = f(p)
+        const v = f(Math.min(1, p * speed))
         if (layer === 'lp') acc[i] += W[k][i] * W[k][i] * Math.log(v)
         else acc[i] += W[k][i] * Math.pow(10, v / 20)
       }
