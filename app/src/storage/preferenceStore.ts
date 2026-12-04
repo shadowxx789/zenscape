@@ -6,7 +6,7 @@
  */
 
 import type { DurationMinutes } from '../components/duration'
-import { DEFAULT_DURATION } from '../components/duration'
+import { DEFAULT_DURATION, isValidDuration } from '../components/duration'
 
 const STORAGE_KEY = 'zenscape:prefs'
 
@@ -24,10 +24,7 @@ export function loadPreferences(): Preferences {
     if (!raw) return { ...DEFAULT_PREFS }
     const parsed = JSON.parse(raw)
     return {
-      duration:
-        typeof parsed.duration === 'number' && parsed.duration > 0 && parsed.duration <= 180
-          ? parsed.duration
-          : DEFAULT_PREFS.duration,
+      duration: isValidDuration(parsed.duration) ? parsed.duration : DEFAULT_PREFS.duration,
     }
   } catch {
     return { ...DEFAULT_PREFS }

@@ -504,13 +504,8 @@ html[lang='en'] .scene-status {
 }
 
 .duration-grid {
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-bottom: 1px solid var(--border);
-}
-
-/* 编辑自定义时长时，输入格占两份宽，「确定」不会被挤成竖排 */
-.duration-grid:has(.custom-duration-form) {
-  grid-template-columns: repeat(4, 1fr) 2fr;
 }
 
 .duration-pill {
@@ -526,72 +521,27 @@ html[lang='en'] .scene-status {
   font-weight: 400;
 }
 
-.duration-pill--custom {
+/* 未选中时「+15」用小一号；选中后数字与档位同字号（Eric 选 B）。
+   :where 保持特异性与原 .duration-pill--custom 相同，手机媒体查询照旧覆盖 */
+.duration-pill--extend:not(:where(.is-selected)) {
   font-size: 15px;
   letter-spacing: 0.06em;
+}
+
+/* 小「+」：绝对定位，不占数字宽度，下划线只画在数字下 */
+.duration-extend-plus {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-left: 0.12em;
+  color: var(--text);
+  font-size: 0.6em;
+  line-height: 1.5;
 }
 
 .duration-value {
   display: inline-block;
   line-height: 24px;
-}
-
-.custom-duration-form {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-}
-
-.custom-duration-input {
-  width: 3.4em;
-  min-width: 0;
-  padding: 0 0 7px;
-  border: 0;
-  border-bottom: 1px solid var(--accent-border);
-  outline: 0;
-  color: var(--text-h);
-  background: transparent;
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  appearance: textfield;
-}
-
-.custom-duration-input:focus {
-  border-bottom-color: var(--accent);
-}
-
-.custom-duration-input::-webkit-inner-spin-button,
-.custom-duration-input::-webkit-outer-spin-button {
-  appearance: none;
-}
-
-.custom-duration-input::placeholder {
-  color: var(--text);
-  font-size: 13px;
-  opacity: 0.55;
-}
-
-.custom-duration-submit {
-  flex: none;
-  min-height: 32px;
-  padding: 0 2px;
-  border: 0;
-  color: var(--text);
-  background: transparent;
-  font-family: var(--font-display);
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 700ms var(--ease-quiet);
-}
-
-.custom-duration-submit:hover {
-  color: var(--text-h);
 }
 
 .home-actions {
@@ -1178,7 +1128,6 @@ html[lang='en'] .zen-quote {
 .session-play-button:focus-visible,
 .primary-action:focus-visible,
 .ghost-action:focus-visible,
-.custom-duration-submit:focus-visible,
 .language-switcher:focus-visible,
 .language-prompt button:focus-visible,
 summary:focus-visible {
