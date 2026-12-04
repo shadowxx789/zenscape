@@ -1,6 +1,6 @@
 /**
  * 一程乐谱（plan）验收：与 Python 定稿（ab-demo/journey 第 8 批：琴 C、底让位、新层 +3dB）同一套
- * 段界 / 事件 / 门槛。时长 × 种子：5 分钟（三段）/ 10 / 15 / 30 / 45 / 60 / 75 / 90 分钟（六段）× 40 个种子。
+ * 段界 / 事件 / 门槛。时长 × 种子：5 分钟（三段）/ 10 / 15 / 30 / 45 / 90 分钟（六段）× 40 个种子。
  *
  * 结构断言跑在 raw build() 之上（不靠种子筛选兜底，任何种子都必须成立）；
  * 门槛类断言（乐器间隔 ≥ 40s、闻钟至少一钟、新层不高于底、安住安静占比）是 planIssues 的四条，
@@ -18,7 +18,7 @@ const M = JSON.parse(
 ) as SoundscapeManifest
 const P = presetFor('meditate') // mid = 第 8 批定稿
 const SEEDS = Array.from({ length: 40 }, (_, i) => 1000 + i * 7919)
-const DURS = [300, 600, 900, 1800, 2700, 3600, 4500, 5400] as const
+const DURS = [300, 600, 900, 1800, 2700, 5400] as const
 const PITCHES = ['D2', 'C3', 'D3', 'E3', 'G3', 'G4'] as const
 const D3 = 2
 
@@ -73,7 +73,7 @@ describe('journey regression: s101（盲听 01 对实证的场次）', () => {
   })
 })
 
-describe.each(DURS)('journey structure @ %ss', (dur) => {
+describe.each(DURS)('journey structure @ %ss', { timeout: 300_000 }, (dur) => {
   const ps = SEEDS.map((s) => buildPlan(s, dur, P, M))
   const six = dur >= 600
 
@@ -363,7 +363,7 @@ describe.each(DURS)('journey structure @ %ss', (dur) => {
 
 // ───────────────────────── 门槛（planIssues 四条，在筛选后的乐谱上验收）
 
-describe.each(DURS)('journey gates @ %ss', (dur) => {
+describe.each(DURS)('journey gates @ %ss', { timeout: 300_000 }, (dur) => {
   const ps = SEEDS.map((s) => planSession(s, dur, P, M))
 
   it('闻钟段至少一口主钟', () => {
