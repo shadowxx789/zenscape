@@ -28,8 +28,9 @@
 
 项目以「一段路」为母体，下设独立的自然声景子项目：
 
-- **竹间息 · Bamboo Breath**（第一场景，✅ 已上线）：写山中一日的**时间流转**——竹叶、微风、山涧、远鸟、叶尖滴水、近溪、远寺的钟与古琴。
-- **雪里风 · Wind in Snow**（第二场景，🎧 选材与试听筹备中）：写高原转山的**海拔起落**——高原轻风与山口阵风、经幡、雪水河、远处听不清字的低声真言与牦牛铃走过、金刚铃与冰湖寒空（见 [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md)）。
+- **竹间息 · Bamboo Breath**（第一场景，✅ 已上线）：写山中一日的**时间流转**——竹叶、微风、山涧、远鸟、叶尖滴水、近溪、远寺的钟与古琴（闻钟段另规划一段远处模糊《药草喻》远诵，见 [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md)）。
+- **雪里风 · Wind in Snow**（第二场景，🎧 选材与试听筹备中，首页已预留栏位）：写高原转山的**海拔起落**——高原轻风与山口阵风、经幡、雪水河、远处听不清字的自录六字真言与牦牛铃路过、金刚铃与冰湖寒空（见 [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md)）。
+- **规划中的后续场景**：**沙漠 · 化城**（[docs/DESERT_SPEC.md](docs/DESERT_SPEC.md)）、**山行**（[docs/SHANXING_SPEC.md](docs/SHANXING_SPEC.md)），设计稿已立项。
 
 你不需要做任何事。选定场景与时长，闭上眼睛。
 
@@ -43,16 +44,17 @@
 
 | 选择 | 当前线上状态与演进 |
 |---|---|
-| 去哪一程 | 当前线上为 **竹间息（Bamboo Breath）**；首页即将切换总品牌为「一程」并预留 **雪里风（Wind in Snow）** 栏位 |
-| 留多久 | 15 · 30 · 45 分钟，或每次 +15 至 90 分钟 |
-| 声音几分 | 线上首发固定「中」档；「竹间息」的 **疏 · 满** 两档经试听定稿后将放回首页 |
+| 去哪一程 | 总品牌已切换为 **一程（One Journey）**，当前可选 **竹间息（Bamboo Breath）**，首页已预留 **雪里风（Wind in Snow）** 筹备栏位 |
+| 留多久 | 15 · 30 · 45 分钟（默认 15 分钟），或每次 +15 至 90 分钟 |
+| 声音几分 | 线上首发固定「中」档；「竹间息」的 **疏 · 满** 两档正在推进试听定稿后放回首页 |
 
 没有滑杆。声音的平衡与段落起伏是一轮轮试听调出来的，交给用户细调只会把它调坏；进入后只需按下播放，剩下的交给声音。
 
-在当前上线的第一场景 **「竹间息」** 中，按时长自动分两种走法：
+在当前上线的第一场景 **「竹间息」** 中，现行全部时长（15–90 分钟）均走**六段全程**：
 
-- **≥ 10 分钟（六段全程）**：`入山 → 见雾 → 听涧 → 安住 → 闻钟 → 归途`（英文：`Entering · Mist · Stream · Stillness · Bell · Returning`）
-- **< 10 分钟（短程三段）**：`听涧 → 安住 → 闻钟`（英文：`Stream · Stillness · Bell`）
+- **六段全程**：`入山 → 见雾 → 听涧 → 安住 → 闻钟 → 归途`（英文：`Entering · Mist · Stream · Stillness · Bell · Returning`）
+
+*(注：引擎与单测仍保留 `< 10` 分钟的短程三段 `听涧 → 安住 → 闻钟` 逻辑，现行首页已无短档入口。)*
 
 段与段之间没有生硬切换，而是 15–40 秒等功率交叉淡化走过去，边界按种子抖动 ±3%。
 
@@ -115,8 +117,8 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 ## 功能
 
 - **真实录音 + 生成式乐谱**：22 条真实录音按种子编排，不重复。
-- **一程六段 / 短程三段**：≥ 10 分钟走六段（入山 → 见雾 → 听涧 → 安住 → 闻钟 → 归途），< 10 分钟走三段（听涧 → 安住 → 闻钟），计时页右上角同步显示实际段界与进度刻度。
-- **任意时长**：15 · 30 · 45 分钟，或每次 +15 至 90 分钟。
+- **六段旅程**：现行时长（15–90 分钟）全部走六段（入山 → 见雾 → 听涧 → 安住 → 闻钟 → 归途），入山风水至多 116 秒升完，计时页右上角同步显示实际段界与进度刻度。
+- **克制时长**：15 · 30 · 45 分钟（默认 15 分钟），或每次 +15 延至 60 · 75 · 90 分钟。
 - **中英双语界面**：按浏览器语言轻提示切换，顶部可随时切中 / 英文。
 - **流式预渲染与媒体控制**：默认分段预渲染，支持系统播放 / 暂停，已过 Android 锁屏实测。
 - **离线可用**：首次加载后，页面与全部 37 个音频/清单文件进入 PWA 预缓存；构建时自动断言没有漏配。
@@ -160,7 +162,9 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 | 竹间息 · 原型与素材 | 17 条新素材筛选与导出（全站 9.62 MB）；三段 / 六段、琴 C 编排（含归途余波）第 8 批试听定稿 | ✅ 2026-11 |
 | 竹间息 · 引擎与界面上线 | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` 移植、按段驻留、盲听与三档自动验收对齐、首页与六段/三段双语 UI 上线 | ✅ 2026-12 |
 | 真机验收 | Android 手机外放 + 锁屏播放验证通过 | ✅ 2026-12 |
-| 品牌升格与新卷筹备 | 总项目升格为「一程 One Journey」，首景定名「竹间息 Bamboo Breath」，二景「雪里风 Wind in Snow」启动选材 | 🌿 进行中 |
+| 品牌升格与播放加固 | 总品牌切换「一程 One Journey」、首页预留「雪里风」栏位、计时对齐音频时钟、首播声醒、iOS 音频会话与 PWA 静默更新 | ✅ 2026-12 |
+| 时长改版与入山提速 | 时长改为 15/30/45 +「+15」至 90 分钟（取消短档）；入山风水至多 116 s 升完（≤ 68 s 达标）；长程测试扩至 45/90 分钟（157 项） | ✅ 2026-12 |
+| 疏 · 满回归与新卷研发 | 「竹间息」疏 · 满试听定稿回归；「雪里风」选材与自录真言原型；沙漠·化城 / 山行 / 竹间息远诵设计稿已立项 | 🌿 进行中 |
 | Sprint 2 · 3 · 5 | 响应式输入、禅式扩展、个性化 | ✖ 关闭 |
 
 **第一场景「竹间息（Bamboo Breath）」已作为线上默认版本运行**（构思见 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)，整体演进规划见 [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)）。
@@ -175,8 +179,10 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 |---|---|
 | 🌐 [README_EN.md](README_EN.md) | 英文版 README |
 | 🏛️ [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md) | **一程（One Journey）项目升格与整体演进规划（现行总纲）** |
-| 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) | 第一场景「竹间息」：三段 / 六段山林声景的构思与约束 |
-| 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | 第二场景「雪里风」：冈仁波齐转山声景设计稿与选材表 |
+| 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) · [DURATION_PRESETS_SPEC.md](docs/DURATION_PRESETS_SPEC.md) | 第一场景「竹间息」构思约束与 15–90 分钟时长选择器规格 |
+| 📿 [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md) | 「竹间息」闻钟段《药草喻》远诵方案（Q3 单次破例，待录音） |
+| 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | 第二场景「雪里风」：冈仁波齐转山声景设计稿（v0.3）与选材表 |
+| 🏜️ [docs/DESERT_SPEC.md](docs/DESERT_SPEC.md) · ⛰️ [docs/SHANXING_SPEC.md](docs/SHANXING_SPEC.md) | 规划中的第三场景「沙漠 · 化城」与第四场景「山行」设计稿 |
 | 🎧 [CREDITS.md](CREDITS.md) | 声音素材来源与授权 |
 | ✅ [tools/verify/README.md](tools/verify/README.md) | C++6 参考渲染与声音层验收方法 |
 | 🗺️ [docs/ROADMAP.md](docs/ROADMAP.md) | 2026-05 的六个 Sprint 规划（顶部有现状说明） |
@@ -238,9 +244,11 @@ zenscape/
         SessionView.tsx          ← 计时页、六段/三段显示与卸载清理
         ParticleCanvas.tsx       ← 光斑与涟漪
         livingBackdrop/          ← WebGL 动态背景与着色器
-        DurationSelector.tsx     ← 时长选择
+        SceneSelector.tsx        ← 场景选择栏（竹间息 / 预留雪里风）
+        DurationSelector.tsx     ← 时长选择（15/30/45 + 「+15」至 90）
         SoundCredits.tsx         ← 首页「声音来源」（22 条中英双语）
       i18n/                      ← 中英双语翻译、语言切换与轻提示
+      pwa/usePwaAutoUpdate.ts    ← 首页空闲静默更新 PWA
       storage/preferenceStore.ts ← 本地偏好（时长）
       App.tsx · App.css · index.css
 ```
@@ -270,7 +278,7 @@ npm test           # 乐谱门槛与素材池测试
 npm run lint       # ESLint
 ```
 
-本页更新时，`main` 的构建、**88 项测试**和 lint 均通过。
+本页更新时，`main` 的构建、**157 项测试**和 lint 均通过。
 
 声音层回归验收需要 Python 3、NumPy、SciPy 和 ffmpeg：
 
