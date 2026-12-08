@@ -31,7 +31,7 @@ Under the **One Journey** umbrella, each soundscape is an independent contemplat
 
 - **Bamboo Breath · 竹间息** (Scene 1, ✅ Live): Follows the passage of **time through a mountain day**—bamboo leaves, breeze, mountain stream, distant woodland birds, leaf drips, a close brook, distant temple bells, and guqin (with a single planned distant *Lotus Sutra* chant in the *Bell* stage, see [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md)).
 - **Wind in Snow · 雪里风** (Scene 2, 🎧 In sourcing & prototyping, reserved slot live on Home): Follows **altitude across a high-mountain kora**—high-plateau breeze and pass gales, prayer flags, glacial river, unintelligible distant self-recorded mantras with yak bells passing by, a vajra bell at the pass, and frozen-lake silence (see [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md)).
-- **Planned future scenes**: **Desert · Phantom City** ([docs/DESERT_SPEC.md](docs/DESERT_SPEC.md)) and **Mountain Ascent** ([docs/SHANXING_SPEC.md](docs/SHANXING_SPEC.md))—design drafts established.
+- **Planned future scenes**: **City in Sand · 沙中城** ([docs/DESERT_SPEC.md](docs/DESERT_SPEC.md)) and **Steps into Clouds · 云中阶** ([docs/YUNZHONGJIE_SPEC.md](docs/YUNZHONGJIE_SPEC.md))—design drafts established.
 
 There is nothing you need to do. Choose a journey and a duration, then close your eyes.
 
@@ -165,7 +165,7 @@ No streaks. No “minutes this week.” No achievements.
 | Real-device validation | Android phone speaker + locked-screen playback verified | ✅ 2026-12 |
 | Brand elevation & playback hardening | Switched live brand to **One Journey**, added reserved **Wind in Snow** slot, audio-clock countdown sync, startup fade, iOS audioSession & PWA auto-update | ✅ 2026-12 |
 | Duration presets & Entering cap | Updated durations to 15/30/45 + `+15` up to 90 min (removed short presets); capped Entering rise to ≤ 116 s (≤ 68 s gate); extended tests to 45/90 min (157 tests) | ✅ 2026-12 |
-| Density return & upcoming scenes | *Bamboo Breath* Sparse/Full audition & return; *Wind in Snow* sourcing & self-recorded mantra prototype; *Desert*, *Mountain Ascent* & *Bell* chant specs drafted | 🌿 In progress |
+| Density return & upcoming scenes | *Bamboo Breath* Sparse/Full audition & return; *Wind in Snow* sourcing & self-recorded mantra prototype; *City in Sand*, *Steps into Clouds* & *Bell* chant specs drafted; global competitive analysis & positioning (v0.2) completed | 🌿 In progress |
 | Sprint 2 · 3 · 5 | Responsive inputs, contemplative extensions, personalization | ✖ Closed |
 
 **Scene 1: Bamboo Breath (*Zhújiānxī*) is live as the default soundscape** (see [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) and the master plan in [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)).
@@ -183,7 +183,8 @@ Append `?engine=v1` to the URL to revisit the original MVP synthesis engine for 
 | 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) · [DURATION_PRESETS_SPEC.md](docs/DURATION_PRESETS_SPEC.md) | Scene 1 *Bamboo Breath* concept/constraints & 15–90 min duration preset spec |
 | 📿 [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md) | Planned single distant *Lotus Sutra* chant in the *Bell* stage (awaiting recording) |
 | 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | Scene 2 *Wind in Snow*: Kailash kora design (v0.3) & sourcing list |
-| 🏜️ [docs/DESERT_SPEC.md](docs/DESERT_SPEC.md) · ⛰️ [docs/SHANXING_SPEC.md](docs/SHANXING_SPEC.md) | Planned Scene 3 *Desert · Phantom City* & Scene 4 *Mountain Ascent* design drafts |
+| 🏜️ [docs/DESERT_SPEC.md](docs/DESERT_SPEC.md) · ⛰️ [docs/YUNZHONGJIE_SPEC.md](docs/YUNZHONGJIE_SPEC.md) | Planned Scene 3 *City in Sand* & Scene 4 *Steps into Clouds* design drafts |
+| 🔭 [docs/COMPETITIVE_ANALYSIS.md](docs/COMPETITIVE_ANALYSIS.md) | Global competitive analysis & strategic positioning (v0.2) |
 | 🎧 [CREDITS.md](CREDITS.md) | Recording sources and licences |
 | ✅ [tools/verify/README.md](tools/verify/README.md) | C++6 reference rendering and sound-level acceptance |
 | 🗺️ [docs/ROADMAP.md](docs/ROADMAP.md) | The six-Sprint plan from May 2026, with a current-state preface |

@@ -30,7 +30,7 @@
 
 - **竹间息 · Bamboo Breath**（第一场景，✅ 已上线）：写山中一日的**时间流转**——竹叶、微风、山涧、远鸟、叶尖滴水、近溪、远寺的钟与古琴（闻钟段另规划一段远处模糊《药草喻》远诵，见 [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md)）。
 - **雪里风 · Wind in Snow**（第二场景，🎧 选材与试听筹备中，首页已预留栏位）：写高原转山的**海拔起落**——高原轻风与山口阵风、经幡、雪水河、远处听不清字的自录六字真言与牦牛铃路过、金刚铃与冰湖寒空（见 [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md)）。
-- **规划中的后续场景**：**沙漠 · 化城**（[docs/DESERT_SPEC.md](docs/DESERT_SPEC.md)）、**云中阶 · Steps into Clouds**（[docs/YUNZHONGJIE_SPEC.md](docs/YUNZHONGJIE_SPEC.md)），设计稿已立项。
+- **规划中的后续场景**：**沙中城 · City in Sand**（[docs/DESERT_SPEC.md](docs/DESERT_SPEC.md)）、**云中阶 · Steps into Clouds**（[docs/YUNZHONGJIE_SPEC.md](docs/YUNZHONGJIE_SPEC.md)），设计稿已立项。
 
 你不需要做任何事。选定场景与时长，闭上眼睛。
 
@@ -164,7 +164,7 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 | 真机验收 | Android 手机外放 + 锁屏播放验证通过 | ✅ 2026-12 |
 | 品牌升格与播放加固 | 总品牌切换「一程 One Journey」、首页预留「雪里风」栏位、计时对齐音频时钟、首播声醒、iOS 音频会话与 PWA 静默更新 | ✅ 2026-12 |
 | 时长改版与入山提速 | 时长改为 15/30/45 +「+15」至 90 分钟（取消短档）；入山风水至多 116 s 升完（≤ 68 s 达标）；长程测试扩至 45/90 分钟（157 项） | ✅ 2026-12 |
-| 疏 · 满回归与新卷研发 | 「竹间息」疏 · 满试听定稿回归；「雪里风」选材与自录真言原型；沙漠·化城 / 云中阶 / 竹间息远诵设计稿已立项 | 🌿 进行中 |
+| 疏 · 满回归与新卷研发 | 「竹间息」疏 · 满试听定稿回归；「雪里风」选材与自录真言原型；沙中城 / 云中阶 / 竹间息远诵设计稿已立项；完成全球竞品分析与「东方禅意 × 自生成」定位梳理 | 🌿 进行中 |
 | Sprint 2 · 3 · 5 | 响应式输入、禅式扩展、个性化 | ✖ 关闭 |
 
 **第一场景「竹间息（Bamboo Breath）」已作为线上默认版本运行**（构思见 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)，整体演进规划见 [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)）。
@@ -182,7 +182,8 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 | 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) · [DURATION_PRESETS_SPEC.md](docs/DURATION_PRESETS_SPEC.md) | 第一场景「竹间息」构思约束与 15–90 分钟时长选择器规格 |
 | 📿 [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md) | 「竹间息」闻钟段《药草喻》远诵方案（Q3 单次破例，待录音） |
 | 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | 第二场景「雪里风」：冈仁波齐转山声景设计稿（v0.3）与选材表 |
-| 🏜️ [docs/DESERT_SPEC.md](docs/DESERT_SPEC.md) · ⛰️ [docs/YUNZHONGJIE_SPEC.md](docs/YUNZHONGJIE_SPEC.md) | 规划中的第三场景「沙漠 · 化城」与第四场景「云中阶」设计稿 |
+| 🏜️ [docs/DESERT_SPEC.md](docs/DESERT_SPEC.md) · ⛰️ [docs/YUNZHONGJIE_SPEC.md](docs/YUNZHONGJIE_SPEC.md) | 规划中的第三场景「沙中城 · City in Sand」与第四场景「云中阶 · Steps into Clouds」设计稿 |
+| 🔭 [docs/COMPETITIVE_ANALYSIS.md](docs/COMPETITIVE_ANALYSIS.md) | 全球竞品深度调查与「东方禅意 × 自生成声景」演进战略分析（v0.2） |
 | 🎧 [CREDITS.md](CREDITS.md) | 声音素材来源与授权 |
 | ✅ [tools/verify/README.md](tools/verify/README.md) | C++6 参考渲染与声音层验收方法 |
 | 🗺️ [docs/ROADMAP.md](docs/ROADMAP.md) | 2026-05 的六个 Sprint 规划（顶部有现状说明） |
