@@ -62,7 +62,7 @@ export function updateNowPlaying(title: string, artist: string): void {
 }
 
 /** 在用户点播放的那一下调用（要用户手势才能 play） */
-export async function startNowPlaying(title: string, handlers: NowPlayingHandlers, artist = '一程'): Promise<void> {
+export async function startNowPlaying(title: string, handlers: NowPlayingHandlers, artist = '随处'): Promise<void> {
   enablePlaybackAudioSession()
   if (!el) {
     url = quietWavUrl()

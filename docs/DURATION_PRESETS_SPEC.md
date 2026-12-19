@@ -91,7 +91,7 @@ export function nextExtended(current: number): number | null
 ### 2.8 文档同步
 - `docs/JOURNEY_SPEC.md:55`：`时长 5 / 10 / 20 / 30 | 保留 | 已定…` → 改成 15/30/45 + 60–90，注明三段走法保留但入口不可达。
 - `README.md:47` 与 `README.md:119`：`5 · 10 · 20 · 30 分钟，或自定 1–180 分钟` → `15 · 30 · 45 分钟，或每次 +15 至 90 分钟`。
-- `docs/YICHENG_PLAN.md:39` 同上。第 71、86 行讲的是远期「60–180 分钟伴眠」规划，不改。
+- `docs/SUICHU_PLAN.md:39` 同上。第 71、86 行讲的是远期「60–180 分钟伴眠」规划，不改。
 - `AGENTS.md` 若提到时长，**改动需 Eric 单独同意**，单独提，不随代码提交。
 
 ## 3. 验收

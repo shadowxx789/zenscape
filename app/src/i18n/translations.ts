@@ -2,14 +2,14 @@ import type { Language } from './language'
 
 const zh = {
   meta: {
-    title: '一程 One Journey',
-    description: '一程 One Journey — 东方禅意生成式冥想声景',
-    appTitle: '一程',
+    title: '随处 Wherever',
+    description: '随处 Wherever — 东方禅意生成式冥想声景',
+    appTitle: '随处',
   },
   brand: {
-    name: '一程',
-    sub: 'ONE JOURNEY',
-    aria: '一程 One Journey',
+    name: '随处',
+    sub: 'WHEREVER',
+    aria: '随处 Wherever',
     note: '生成式冥想声景',
   },
   home: {
@@ -127,14 +127,14 @@ export type Translations = typeof zh
 
 const en: Translations = {
   meta: {
-    title: 'One Journey — Generative Meditation Soundscapes',
-    description: 'One Journey — Generative meditation soundscapes shaped by Eastern stillness',
-    appTitle: 'One Journey',
+    title: 'Wherever — Generative Meditation Soundscapes',
+    description: 'Wherever — Generative meditation soundscapes shaped by Eastern stillness',
+    appTitle: 'Wherever',
   },
   brand: {
-    name: 'One Journey',
-    sub: '一程',
-    aria: 'One Journey',
+    name: 'Wherever',
+    sub: '随处',
+    aria: 'Wherever',
     note: 'GENERATIVE MEDITATION SOUNDSCAPES',
   },
   home: {

@@ -64,7 +64,7 @@ describe('browser language suggestion', () => {
     expect(container.querySelector('[role="dialog"]')).toBeNull()
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
     expect(document.documentElement.lang).toBe('en')
-    expect(document.title).toContain('One Journey')
+    expect(document.title).toContain('Wherever')
 
     act(() => root.unmount())
     root = createRoot(container)

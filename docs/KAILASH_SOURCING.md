@@ -1,6 +1,6 @@
 # 雪里风（Wind in Snow）素材清单
 
-> v0.3 · 2026-12-04 · v0.3：第 5 类念诵改为 Eric 自录，不再找 · 配套 [`KAILASH_SPEC.md`](KAILASH_SPEC.md)（总项目「一程 · One Journey」第二场景「雪里风 · Wind in Snow」）
+> v0.3 · 2026-12-04 · v0.3：第 5 类念诵改为 Eric 自录，不再找 · 配套 [`KAILASH_SPEC.md`](KAILASH_SPEC.md)（总项目「随处 · Wherever」第二场景「雪里风 · Wind in Snow」）
 > 给找素材的对话用。找到后按第 4 节格式回填，第一批单层试听按第 5 节出。
 
 ## 1. 硬规矩

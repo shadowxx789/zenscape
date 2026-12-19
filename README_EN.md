@@ -1,4 +1,4 @@
-# One Journey · 一程
+# Wherever · 随处
 
 **[简体中文](README.md) · English**
 
@@ -23,11 +23,11 @@ If the mind itself is the Pure Land, why ask the road home?
 
 ---
 
-## What is One Journey?
+## What is Wherever?
 
-**One Journey** (*Yīchéng* · 一程, formerly *BreezeScape*) is a generative meditation soundscape PWA. It is neither a playlist nor a white-noise mixer. Every sound comes from real field and instrument recordings, while code writes a reproducible, seeded score for when each sound appears, where it sits, and how loud it becomes. No two walks unfold in quite the same way.
+**Wherever** (*Suíchù* · 随处, formerly *Yīchéng* / *BreezeScape*) is a generative meditation soundscape PWA. It is neither a playlist nor a white-noise mixer. Every sound comes from real field and instrument recordings, while code writes a reproducible, seeded score for when each sound appears, where it sits, and how loud it becomes. No two walks unfold in quite the same way.
 
-Under the **One Journey** umbrella, each soundscape is an independent contemplative journey:
+Under the **Wherever** umbrella, each soundscape is an independent contemplative journey:
 
 - **Bamboo Breath · 竹间息** (Scene 1, ✅ Live): Follows the passage of **time through a mountain day**—bamboo leaves, breeze, mountain stream, distant woodland birds, leaf drips, a close brook, distant temple bells, and guqin (with a single planned distant *Lotus Sutra* chant in the *Bell* stage, see [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md)).
 - **Wind in Snow · 雪里风** (Scene 2, 🎧 In sourcing & prototyping, reserved slot live on Home): Follows **altitude across a high-mountain kora**—high-plateau breeze and pass gales, prayer flags, glacial river, unintelligible distant self-recorded mantras with yak bells passing by, a vajra bell at the pass, and frozen-lake silence (see [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md)).
@@ -45,7 +45,7 @@ The sound will walk its own path.
 
 | Choice | Current live state & roadmap |
 |---|---|
-| Journey | The **One Journey** brand is live with **Bamboo Breath** active and a reserved slot for **Wind in Snow** |
+| Journey | The **Wherever** brand is live with **Bamboo Breath** active and a reserved slot for **Wind in Snow** |
 | Stay for | 15 · 30 · 45 minutes (default 15), or +15 up to 90 minutes |
 | Density | Currently fixed to *Balanced* on launch; *Sparse* and *Full* are undergoing audition review to return to Home |
 
@@ -138,7 +138,7 @@ Ink, mist, and negative space. The scenery recedes; the sound comes forward.
 2. Silence is material, not a bug.
 3. Sound is a metaphor for impermanence: arising → abiding → dissolving.
 
-> Endel helps you complete the task. **One Journey helps you forget it.**
+> Endel helps you complete the task. **Wherever helps you forget it.**
 
 No streaks. No “minutes this week.” No achievements.
 
@@ -163,12 +163,12 @@ No streaks. No “minutes this week.” No achievements.
 | Bamboo Breath · prototype & assets | 17 new recordings selected and exported (9.62 MB total audio); three-stage / six-stage arc and guqin C arrangement (with Returning echo) finalized in batch 8 | ✅ 2026-11 |
 | Bamboo Breath · engine & UI live | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` port, staged residency, blind-test & 3-tier verification alignment, simplified Home & bilingual 6/3-stage UI shipped | ✅ 2026-12 |
 | Real-device validation | Android phone speaker + locked-screen playback verified | ✅ 2026-12 |
-| Brand elevation & playback hardening | Switched live brand to **One Journey**, added reserved **Wind in Snow** slot, audio-clock countdown sync, startup fade, iOS audioSession & PWA auto-update | ✅ 2026-12 |
+| Brand elevation & playback hardening | Switched live brand to **Wherever**, added reserved **Wind in Snow** slot, audio-clock countdown sync, startup fade, iOS audioSession & PWA auto-update | ✅ 2026-12 |
 | Duration presets & Entering cap | Updated durations to 15/30/45 + `+15` up to 90 min (removed short presets); capped Entering rise to ≤ 116 s (≤ 68 s gate); extended tests to 45/90 min (157 tests) | ✅ 2026-12 |
 | Density return & upcoming scenes | *Bamboo Breath* Sparse/Full audition & return; *Wind in Snow* sourcing & self-recorded mantra prototype; *City in Sand*, *Steps into Clouds* & *Bell* chant specs drafted; global competitive analysis & positioning (v0.2) completed | 🌿 In progress |
 | Sprint 2 · 3 · 5 | Responsive inputs, contemplative extensions, personalization | ✖ Closed |
 
-**Scene 1: Bamboo Breath (*Zhújiānxī*) is live as the default soundscape** (see [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) and the master plan in [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)).
+**Scene 1: Bamboo Breath (*Zhújiānxī*) is live as the default soundscape** (see [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) and the master plan in [docs/SUICHU_PLAN.md](docs/SUICHU_PLAN.md)).
 
 Append `?engine=v1` to the URL to revisit the original MVP synthesis engine for comparison.
 
@@ -179,7 +179,7 @@ Append `?engine=v1` to the URL to revisit the original MVP synthesis engine for 
 | Document | Contents |
 |---|---|
 | 🌐 [README.md](README.md) | 中文版 README |
-| 🏛️ [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md) | **One Journey master architecture & roadmap (current)** |
+| 🏛️ [docs/SUICHU_PLAN.md](docs/SUICHU_PLAN.md) | **Wherever master architecture & roadmap (current)** |
 | 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) · [DURATION_PRESETS_SPEC.md](docs/DURATION_PRESETS_SPEC.md) | Scene 1 *Bamboo Breath* concept/constraints & 15–90 min duration preset spec |
 | 📿 [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md) | Planned single distant *Lotus Sutra* chant in the *Bell* stage (awaiting recording) |
 | 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | Scene 2 *Wind in Snow*: Kailash kora design (v0.3) & sourcing list |
@@ -219,7 +219,7 @@ zenscape/
   CREDITS.md                     ← Recording sources and licences
   APP_SPEC.md · SOUND_SPEC.md · TASKS.md
                                  ← MVP archive
-  docs/                          ← Yicheng concept, roadmap, historical specs
+  docs/                          ← Suichu (Wherever) concept, roadmap, historical specs
   tools/verify/                  ← C++6 reference and Journey acceptance tools
   .github/workflows/deploy.yml   ← Build, test, lint, deploy, live verification
   app/

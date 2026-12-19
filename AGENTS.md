@@ -4,7 +4,7 @@
 
 ## 项目是什么
 
-一程 One Journey（原名竹间息 BreezeScape）：生成式冥想声景 PWA。「一次会话，就是走一段路」，按随机种子写出整场不重复的「乐谱」，纯前端，无后端、无账号、无追踪。下设独立场景子项目：
+随处 Wherever（曾用名一程 / 竹间息 BreezeScape）：生成式冥想声景 PWA。「一次会话，就是走一段路」，按随机种子写出整场不重复的「乐谱」，纯前端，无后端、无账号、无追踪。下设独立场景子项目：
 
 - **第一场景 · 竹间息 Bamboo Breath**（已上线，Android 真机锁屏已验）：竹、风、水、远鸟、滴水、近溪、钟、古琴等 22 条真实录音，写山中一日的时间流转。
 - **第二场景 · 雪里风 Wind in Snow**（冈仁波齐转山海拔叙事，选材与试听筹备中，首页先行预留栏位）。
@@ -30,12 +30,12 @@ npm run build    # tsc -b && vite build && check-precache，产物在 app/dist/
 ```
 app/
   public/audio/v2/        22 条录音素材 mp3 + soundscape.json（含署名，改素材必须同步改这里和 CREDITS.md）
-  src/audio/engine.ts     选择发声引擎：默认 v2（一程）；?engine=v1 回到旧合成引擎（只作对比）
+  src/audio/engine.ts     选择发声引擎：默认 v2（随处）；?engine=v1 回到旧合成引擎（只作对比）
   src/audio/v2/
-    stage.ts              一程六段 / 短程三段定义与包络
+    stage.ts              随处六段 / 短程三段定义与包络
     plan.ts               会话乐谱：纯函数，同一种子可复现；planIssues() 是门槛（最多筛选 48 次）
     plan.test.ts          门槛测试：多时长 × 多种子段落与疏密机制测试
-    preset.ts             一程定稿预设（线上固定中档）
+    preset.ts             随处定稿预设（线上固定中档）
     composer.ts           古琴 C 编排：按段句型、换头合尾、归途余波
     space.ts              大空间 / 远处空间脉冲响应
     SampleEngine.ts       播放、离线 / 流式预渲染、按段驻留
@@ -48,12 +48,12 @@ app/
   src/assets/             背景图（桌面 / 手机各一套，jpg + avif）
   dev/                    手工测试页（频谱、接缝、运行时）
 tools/verify/             C++6 参考（run_reference.py）与竹间息验收脚本（verify_journey.py）
-docs/                     现行规划与规格（YICHENG_PLAN.md、JOURNEY_SPEC.md、KAILASH_SPEC.md、KAILASH_SOURCING.md）；其余多为历史档案
+docs/                     现行规划与规格（SUICHU_PLAN.md、JOURNEY_SPEC.md、KAILASH_SPEC.md、KAILASH_SOURCING.md）；其余多为历史档案
 APP_SPEC.md SOUND_SPEC.md TASKS.md   MVP 历史档案，不代表现状
 ab-demo/                  本地试听渲染（约 5 GB），gitignore，不要提交、不要删
 ```
 
-现状与跨对话分工以 `docs/YICHENG_PLAN.md` 和 README 的「进展」一节为准。第一场景「竹间息」（≥10 分钟六段 / <10 分钟三段，规格见 `docs/JOURNEY_SPEC.md`）已于 2026-12 上线并通过 Android 真机锁屏验收；接下来分对话推进：前端品牌切换为「一程 One Journey / 竹间息 Bamboo Breath」并预留「雪里风 Wind in Snow」栏位、「竹间息」疏/满两档试听定稿回归，以及「雪里风」（`docs/KAILASH_SPEC.md`）试听研发。
+现状与跨对话分工以 `docs/SUICHU_PLAN.md` 和 README 的「进展」一节为准。第一场景「竹间息」（≥10 分钟六段 / <10 分钟三段，规格见 `docs/JOURNEY_SPEC.md`）已于 2026-12 上线并通过 Android 真机锁屏验收；接下来分对话推进：前端品牌切换为「随处 Wherever / 竹间息 Bamboo Breath」并预留「雪里风 Wind in Snow」栏位、「竹间息」疏/满两档试听定稿回归，以及「雪里风」（`docs/KAILASH_SPEC.md`）试听研发。
 
 ## 调试用 URL 参数
 

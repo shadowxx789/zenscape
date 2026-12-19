@@ -1,7 +1,7 @@
-# 《一程 One Journey》全球竞品调查与演进战略分析（v0.2）
+# 《随处 Wherever》全球竞品调查与演进战略分析（v0.2）
 
 > 版本 v0.2 · 2026-12-06 · 状态：**调研与路线存档（吸收审阅意见纠偏事实、去浮夸表述，确立「东方禅意 × 自生成声景系统」主卖点与安卓务实演进路线；暂不动现行代码与 `AGENTS.md` 约束）**
-> 关联总纲：[`YICHENG_PLAN.md`](YICHENG_PLAN.md) · 修订说明：基于 v0.1 交叉审阅与源码/政策核验修订
+> 关联总纲：[`SUICHU_PLAN.md`](SUICHU_PLAN.md) · 修订说明：基于 v0.1 交叉审阅与源码/政策核验修订
 > 场景规格：[`JOURNEY_SPEC.md`](JOURNEY_SPEC.md)（竹间息） · [`BAMBOO_CHANT_SPEC.md`](BAMBOO_CHANT_SPEC.md)（闻钟远诵） · [`KAILASH_SPEC.md`](KAILASH_SPEC.md)（雪里风） · [`DESERT_SPEC.md`](DESERT_SPEC.md)（沙中城） · [`YUNZHONGJIE_SPEC.md`](YUNZHONGJIE_SPEC.md)（云中阶）
 > 音频与视觉源码对照：[`plan.ts`](../app/src/audio/v2/plan.ts) · [`composer.ts`](../app/src/audio/v2/composer.ts) · [`space.ts`](../app/src/audio/v2/space.ts) · [`SampleEngine.ts`](../app/src/audio/v2/SampleEngine.ts) · [`LivingBackdrop.tsx`](../app/src/components/livingBackdrop/LivingBackdrop.tsx)
 
@@ -16,7 +16,7 @@
 - **美术馆空间声音装置**（坂本龙一 *async*、evala *See by Your Ears*）兼具留白美学与空间叙事，但锁在多声道展厅里，普通人无法在夜里床头日常使用。
 
 > [!IMPORTANT]
-> **一程（One Journey）的核心卖点与立身之本**：不做「比粉红噪声快几分钟入睡」的功用主义助眠工具，也不追逐高成本的临床医学对照试验；而是把**东方古典山水/佛学母题（古琴句法、法华三喻、转山与夜爬行脚）**直接编译进**确定性自生成声景系统（真实田野录音 × 种子乐谱 × 手机外放心理声学门禁）**——坚守「声音服务于不注意声音」，让每一次会话成为一段不重复、不打扰的东方行脚路。
+> **随处（Wherever）的核心卖点与立身之本**：不做「比粉红噪声快几分钟入睡」的功用主义助眠工具，也不追逐高成本的临床医学对照试验；而是把**东方古典山水/佛学母题（古琴句法、法华三喻、转山与夜爬行脚）**直接编译进**确定性自生成声景系统（真实田野录音 × 种子乐谱 × 手机外放心理声学门禁）**——坚守「声音服务于不注意声音」，让每一次会话成为一段不重复、不打扰的东方行脚路。
 
 ```mermaid
 flowchart TD
@@ -31,7 +31,7 @@ flowchart TD
   C3 -. "局限：偏合成器『无尽状态』，无真实生态与行脚叙事弧线" .-> OJ
   C4 -. "局限：依赖线下多声道展厅，缺少日常床头产品化载体" .-> OJ
 
-  OJ["一程 One Journey 的差异化定位\n东方禅意山水叙事 × 真实采样自生成乐谱 × 留白与不打扰原则"]
+  OJ["随处 Wherever 的差异化定位\n东方禅意山水叙事 × 真实采样自生成乐谱 × 留白与不打扰原则"]
 ```
 
 ### 关于「王冠」的取舍（已明确主次）
@@ -48,7 +48,7 @@ flowchart TD
 
 ### 赛道 A：生成式与自适应环境音乐（Generative & Adaptive Systems）
 
-| 代表产品 / 作品 | 核心机制与长处 | 局限性 | 对「一程」的参考价值 |
+| 代表产品 / 作品 | 核心机制与长处 | 局限性 | 对「随处」的参考价值 |
 |---|---|---|---|
 | **Brian Eno & Peter Chilvers**<br>*Reflection* (2017) · *Bloom: 10 Worlds* (2018) · *Scape* | 生成式环境音乐标杆。*Reflection* 通过规则变异（Mutation）生成不重复音流，且音色与和声规则随**一天中的时段与季节隐式变化**。 | 1. **有状态，无路程**：持续流淌但无「入山→见雾→听涧→安住→闻钟→归途」的段落位移。<br>2. 偏合成器与抽象音色，无户外生态实录。 | **天时隐式微变**：参考其无开关的时段/节气规则微调思路（若引入需评估对定稿种子可复现性的影响，见第六章）。 |
 | **Endel**（德国柏林）<br>2020 Apple Watch 年度应用；联名 Richie Hawtin (*Plastikman*)、James Blake | 商业化最成熟的自适应功能声景。结合昼夜节律、心率、运动状态动态重组音频 Stem；Richie Hawtin 在 *Deeper Focus* 中提出**「声学走廊（Loose architecture of hallways）」**概念。 | 1. **效率与功用导向**（「帮你完成任务」）。<br>2. **商业留存排斥长留白**：不会留出 60–90 秒近静默或山口后的骤然落静。<br>3. 合成器痕迹明显，重度订阅与通知运营。 | **空间走廊过渡**：借鉴「穿过走廊」的空间切换感，用于 `云中阶·入寺`（院墙挡风与石院反射）和 `沙中城·化城`（墙体反射生灭）。 |
@@ -56,27 +56,27 @@ flowchart TD
 
 ### 赛道 B：空间自然录音与心理声学工程（Field Recording & Psychoacoustics）
 
-| 代表产品 / 作品 | 核心机制与长处 | 局限性 | 对「一程」的参考价值 |
+| 代表产品 / 作品 | 核心机制与长处 | 局限性 | 对「随处」的参考价值 |
 |---|---|---|---|
 | **Portal – Escape Into Nature**<br>App Store 编辑推荐 / 年度入围 | 高阶 Ambisonics / Dolby Atmos 实地自然录音，支持动态头部追踪、超清慢动作自然视窗与智能灯光联动。 | **线性长录音循环**：多次收听后大脑易记住固定时间点的鸟鸣或雷声；音频包体大，重度依赖空间音频耳机。 | **耳机端空间纵深**：未来拓展原生双母带时，可参考其在耳机端对树冠高度与远近层次的还原。 |
 | **Odio: Spatial Soundscapes**<br>2022 Apple Design Award 得主 | 圆盘式 3D 空间声景交互，支持拖拽声源调整距离方位与动态头部追踪，汇集独立艺术家视听作品。 | **交互前置**：需要用户手动摆弄声源位置，违背「闭眼不注意声音」；内容为循环片段而非完整旅程。 | **声源轨迹自动化**：将 3D 声源移动收归引擎内部编排（如 `雪里风` 路人经过、`云中阶` 穿殿驻足），免除用户手动操作。 |
 | **Naturespace**<br>*Holographic Audio* | 二十年实地双耳全息录音，不靠合成或后期假混响，在普通双声道耳机上即可呈现雨落头顶、林间垂直高度与真实距离。 | 纯静态单轨购买与线性播放，无法按不同会话时长动态重排结构。 | 印证了 [`YUNZHONGJIE_SPEC.md`](YUNZHONGJIE_SPEC.md) §8 的经验：**真实距离感来自实地声学传播与多距拾音，不能只靠数字低通加混响硬造**。 |
-| **myNoise**<br>Dr. Stéphane Pigeon | 深度声学工程代表作。采用**真实录音/合成的 10 频段分轨加随机包络演化**防循环；独创**听力与设备等响度校准（iEQ）**补偿播放链路差异。 | **工程调音台界面**：满屏滑杆与频段参数，缺乏留白审美与叙事弧线。 | 证明了「分轨防循环 + 针对物理播放链路做声学校准」的工程价值，与一程的手机外放域标定形成呼应。 |
-| **Earth.fm**<br>非营利自然声景档案馆 | 联合全球数百名专业田野录音师建立世界自然声景地图，伦理与署名规范严谨。 | 未经冥想化动态限速与压底编排的原始长录音，偶发近处突兀声响。 | **田野录音师合作模式**：中远期可参考其采录署名与合作机制，定制「一程」专属原生母带。 |
+| **myNoise**<br>Dr. Stéphane Pigeon | 深度声学工程代表作。采用**真实录音/合成的 10 频段分轨加随机包络演化**防循环；独创**听力与设备等响度校准（iEQ）**补偿播放链路差异。 | **工程调音台界面**：满屏滑杆与频段参数，缺乏留白审美与叙事弧线。 | 证明了「分轨防循环 + 针对物理播放链路做声学校准」的工程价值，与随处的手机外放域标定形成呼应。 |
+| **Earth.fm**<br>非营利自然声景档案馆 | 联合全球数百名专业田野录音师建立世界自然声景地图，伦理与署名规范严谨。 | 未经冥想化动态限速与压底编排的原始长录音，偶发近处突兀声响。 | **田野录音师合作模式**：中远期可参考其采录署名与合作机制，定制「随处」专属原生母带。 |
 
 ### 赛道 C：正念美学、东方意境与睡前叙事过渡（Mindfulness & Poetic UX）
 
-| 代表产品 / 作品 | 核心机制与长处 | 局限性 | 对「一程」的参考价值 |
+| 代表产品 / 作品 | 核心机制与长处 | 局限性 | 对「随处」的参考价值 |
 |---|---|---|---|
-| **潮汐 Tide**（Moreless） | 国内极简自然美学代表，早期以留白界面、节气/诗意命名与自然声音混音建立口碑。 | 商业化后叠加番茄钟统计、睡眠评分报告、付费冥想课与多轨混音滑杆，转向综合效率健康工具。 | 验证了中文用户对「克制留白 + 东方意境命名」的强烈共鸣；一程在砍掉功用统计的同时，以生成式乐谱补上了底层深度。 |
-| **Loóna**（2021 ADA 得主）<br>**PAUSE**（ustwo × 彭程） | Loóna 用低刺激涂色 + 睡前故事打造「从清醒焦虑到入睡的叙事缓冲桥」；PAUSE 将太极慢动转化为指尖触控生成音画。 | Loóna 依赖英语人声故事（触发语言解码）与看屏交互；PAUSE 需手指持续贴屏滑动。 | 印证了**「有弧线的心理过渡优于平直白噪音」**——一程用闭眼纯听觉的六段行脚实现无字过渡。 |
-| **Plum Village（梅村官方应用）** | 免费捐赠驱动，收录真实寺院正念钟（Bell of Mindfulness）与一行禅师开示，无商业打卡焦虑。 | 产品形态仍为传统「计时器 + 录音音频列表」。 | 梅村用语言讲禅；一程在四境设计中尝试**用声学结构演禅**（如五度叠置坍塌喻化城、院墙挡风喻驻足）。 |
+| **潮汐 Tide**（Moreless） | 国内极简自然美学代表，早期以留白界面、节气/诗意命名与自然声音混音建立口碑。 | 商业化后叠加番茄钟统计、睡眠评分报告、付费冥想课与多轨混音滑杆，转向综合效率健康工具。 | 验证了中文用户对「克制留白 + 东方意境命名」的强烈共鸣；随处在砍掉功用统计的同时，以生成式乐谱补上了底层深度。 |
+| **Loóna**（2021 ADA 得主）<br>**PAUSE**（ustwo × 彭程） | Loóna 用低刺激涂色 + 睡前故事打造「从清醒焦虑到入睡的叙事缓冲桥」；PAUSE 将太极慢动转化为指尖触控生成音画。 | Loóna 依赖英语人声故事（触发语言解码）与看屏交互；PAUSE 需手指持续贴屏滑动。 | 印证了**「有弧线的心理过渡优于平直白噪音」**——随处用闭眼纯听觉的六段行脚实现无字过渡。 |
+| **Plum Village（梅村官方应用）** | 免费捐赠驱动，收录真实寺院正念钟（Bell of Mindfulness）与一行禅师开示，无商业打卡焦虑。 | 产品形态仍为传统「计时器 + 录音音频列表」。 | 梅村用语言讲禅；随处在四境设计中尝试**用声学结构演禅**（如五度叠置坍塌喻化城、院墙挡风喻驻足）。 |
 
 ### 赛道 D：跨界艺术与声景生态学参照
 
-1. **坂本龙一 + 高谷史郎（*async – immersion*，2023 京都 AMBIENT KYOTO）**：提出「设置音乐（*Secchi Ongaku*）」，视觉与多声道声音保持**异步（async）漂移**，不做廉价的节奏闪烁同步——可直接指导一程计时页背景随六段的克制演进。
-2. **evala（日本，「耳で視る See by Your Ears」/ *ebb tide* 获 2025 林茨电子艺术奖富田勋特别奖）**：在暗场中仅凭三维声场与大尺度留白引导听者「以耳观境」，与一程闭眼行脚的知觉目标一致。
-3. **吉村弘（Hiroshi Yoshimura，日本「环境音乐 *Kankyō Ongaku*」）**：主张声音像建筑光线一样与听者真实的房间空气、夜色共生，印证了一程「夜里手机外放融入卧室环境」的合理性。
+1. **坂本龙一 + 高谷史郎（*async – immersion*，2023 京都 AMBIENT KYOTO）**：提出「设置音乐（*Secchi Ongaku*）」，视觉与多声道声音保持**异步（async）漂移**，不做廉价的节奏闪烁同步——可直接指导随处计时页背景随六段的克制演进。
+2. **evala（日本，「耳で視る See by Your Ears」/ *ebb tide* 获 2025 林茨电子艺术奖富田勋特别奖）**：在暗场中仅凭三维声场与大尺度留白引导听者「以耳观境」，与随处闭眼行脚的知觉目标一致。
+3. **吉村弘（Hiroshi Yoshimura，日本「环境音乐 *Kankyō Ongaku*」）**：主张声音像建筑光线一样与听者真实的房间空气、夜色共生，印证了随处「夜里手机外放融入卧室环境」的合理性。
 4. **Bernie Krause（「声学生态位假说 Acoustic Niche Hypothesis」，1993）**：自然声景之所以不吵，是因为风/水（Geophony）与鸟/虫（Biophony）各自占据互不冲突的频带与时间窗——可转化为排谱器的频谱避撞指标。
 5. **Chris Watson & Jana Winderen（Touch 厂牌）**、**《Journey》（陈星汉 / Austin Wintory）**、**《Proteus》（Ed Key / David Kanaga）**：分别在微观接触式田野拾音与「地理行进即音乐曲式」上提供了成熟范本。
 
@@ -148,7 +148,7 @@ flowchart TD
 ### 5.2 音频架构避坑：不盲目重写 C++ Oboe 实时图，先走「混合离线块接力」
 
 审阅仓库 [`SampleEngine.ts`](../app/src/audio/v2/SampleEngine.ts) 与 [`reference_report.json`](../tools/verify/reference_report.json) 可知两个关键事实：
-1. **一程没有实时触控发声需求**：整场乐谱在第 0 秒前已算完，现行默认模式（`streamMode`）本就是通过 `renderSpan` **每 30 秒离线预渲染一块双声道 PCM**（前置 `STREAM_PREROLL` 接齐混响尾音，与整段渲染逐样本一致）。
+1. **随处没有实时触控发声需求**：整场乐谱在第 0 秒前已算完，现行默认模式（`streamMode`）本就是通过 `renderSpan` **每 30 秒离线预渲染一块双声道 PCM**（前置 `STREAM_PREROLL` 接齐混响尾音，与整段渲染逐样本一致）。
 2. **无需移植 Chromium 动态压缩器**：源码中的 `DynamicsCompressorNode`（阈值 `-1 dBFS`，20:1）仅为防爆顶保护；实测参考输出 `peak_dBFS = -14.3`（叠 `+8 dB` 补偿后峰值约 `-6.3 dBFS`），常态播放根本不触发压缩，不存在「必须移植 Chromium 压缩器才能对齐听感」的包袱。
 
 因此，安卓原生化采取**从轻到重的两级验证阶梯**，最大限度规避「双引擎长期双线维护」陷阱：
@@ -207,7 +207,7 @@ flowchart TD
 
 ## 八、 已核实参考来源索引
 
-- **本仓规格与实测数据**：[`README.md`](../README.md)、[`AGENTS.md`](../AGENTS.md)、[`YICHENG_PLAN.md`](YICHENG_PLAN.md)、[`JOURNEY_SPEC.md`](JOURNEY_SPEC.md)、[`BAMBOO_CHANT_SPEC.md`](BAMBOO_CHANT_SPEC.md)、[`KAILASH_SPEC.md`](KAILASH_SPEC.md)、[`DESERT_SPEC.md`](DESERT_SPEC.md)、[`YUNZHONGJIE_SPEC.md`](YUNZHONGJIE_SPEC.md)、[`SampleEngine.ts`](../app/src/audio/v2/SampleEngine.ts)、[`reference_report.json`](../tools/verify/reference_report.json)（`app/dist` 实测 12 MB，`audio/v2` 9.2 MB，测试 157 项，参考输出 `-38.1 LUFS` / `peak_dBFS -14.3`）。
+- **本仓规格与实测数据**：[`README.md`](../README.md)、[`AGENTS.md`](../AGENTS.md)、[`SUICHU_PLAN.md`](SUICHU_PLAN.md)、[`JOURNEY_SPEC.md`](JOURNEY_SPEC.md)、[`BAMBOO_CHANT_SPEC.md`](BAMBOO_CHANT_SPEC.md)、[`KAILASH_SPEC.md`](KAILASH_SPEC.md)、[`DESERT_SPEC.md`](DESERT_SPEC.md)、[`YUNZHONGJIE_SPEC.md`](YUNZHONGJIE_SPEC.md)、[`SampleEngine.ts`](../app/src/audio/v2/SampleEngine.ts)、[`reference_report.json`](../tools/verify/reference_report.json)（`app/dist` 实测 12 MB，`audio/v2` 9.2 MB，测试 157 项，参考输出 `-38.1 LUFS` / `peak_dBFS -14.3`）。
 - **竞品与奖项核验**：
   - Brian Eno & Peter Chilvers：*Bloom* (2008)、*Scape* (2012)、*Reflection* (2017)、*Bloom: 10 Worlds* (2018)（generativemusic.com）；
   - Endel：Apple *Best of 2020* — Apple Watch App of the Year；*Deeper Focus* (with Plastikman / Richie Hawtin)、*Wind Down* (with James Blake)（apple.com / endel.io）；

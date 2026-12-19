@@ -127,16 +127,16 @@ afterEach(async () => {
 })
 
 describe('SessionView 状态迁移与播放加固', () => {
-  it('展示新品牌「一程」与场景「竹间息」，并把场景名与品牌写入媒体卡片', async () => {
+  it('展示新品牌「随处」与场景「竹间息」，并把场景名与品牌写入媒体卡片', async () => {
     await renderSession(10)
-    expect(container!.querySelector('.session-wordmark')?.textContent).toBe('一程')
+    expect(container!.querySelector('.session-wordmark')?.textContent).toBe('随处')
     expect(container!.querySelector('.session-title')?.textContent).toBe('竹间息')
 
     await click(playButton())
     expect(mocks.startNowPlaying).toHaveBeenCalledWith(
       '竹间息 · 10 分钟',
       expect.objectContaining({ onPlay: expect.any(Function), onPause: expect.any(Function) }),
-      '一程',
+      '随处',
     )
   })
 

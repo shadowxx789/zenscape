@@ -2,13 +2,13 @@
 
 > 草案 v0.2 · 2026-12-05 · 状态：方向已定（Eric 在 #zenscape「新场景 2，山行」讨论中拍板），已定名「**云中阶 · Steps into Clouds**」（讨论期工作名「山行」），素材未开始收集，引擎未开工。
 > 本文只定方向和待决问题；素材、电平、参数都以 Eric 在手机外放下的试听为准。
-> 顶层规划见 [`YICHENG_PLAN.md`](YICHENG_PLAN.md)；其他场景见 [`JOURNEY_SPEC.md`](JOURNEY_SPEC.md)（竹间息）、[`KAILASH_SPEC.md`](KAILASH_SPEC.md)（雪里风）、[`DESERT_SPEC.md`](DESERT_SPEC.md)（沙漠）。
+> 顶层规划见 [`SUICHU_PLAN.md`](SUICHU_PLAN.md)；其他场景见 [`JOURNEY_SPEC.md`](JOURNEY_SPEC.md)（竹间息）、[`KAILASH_SPEC.md`](KAILASH_SPEC.md)（雪里风）、[`DESERT_SPEC.md`](DESERT_SPEC.md)（沙漠）。
 
 ---
 
 ## 1. 这是什么
 
-「一程（One Journey）」的一个新场景。三个山的场景合起来是一座山：
+「随处（Wherever）」的一个新场景。三个山的场景合起来是一座山：
 
 - **竹间息**：坐在山脚。
 - **雪里风**：绕着山走，水平方向。

@@ -1,4 +1,4 @@
-# 一程 One Journey
+# 随处 Wherever
 
 **简体中文 · [English](README_EN.md)**
 
@@ -22,9 +22,9 @@
 
 ---
 
-## 什么是一程
+## 什么是随处
 
-**一程（One Journey）** 是一个生成式冥想声景 PWA（原名「竹间息 BreezeScape」，现「竹间息」沉淀为第一卷场景名）。它不是播放列表，也不是白噪声合集：每一境的声音全部来自真实录音，但什么时候响、从哪边来、多大声，每一次都由程序按随机种子重新编排。同一段路不会走第二次。
+**随处（Wherever）** 是一个生成式冥想声景 PWA（曾用名「一程 / 竹间息 BreezeScape」，现「竹间息」沉淀为第一卷场景名）。它不是播放列表，也不是白噪声合集：每一境的声音全部来自真实录音，但什么时候响、从哪边来、多大声，每一次都由程序按随机种子重新编排。同一段路不会走第二次。
 
 项目以「一段路」为母体，下设独立的自然声景子项目：
 
@@ -44,7 +44,7 @@
 
 | 选择 | 当前线上状态与演进 |
 |---|---|
-| 去哪一程 | 总品牌已切换为 **一程（One Journey）**，当前可选 **竹间息（Bamboo Breath）**，首页已预留 **雪里风（Wind in Snow）** 筹备栏位 |
+| 去哪一程 | 总品牌已切换为 **随处（Wherever）**，当前可选 **竹间息（Bamboo Breath）**，首页已预留 **雪里风（Wind in Snow）** 筹备栏位 |
 | 留多久 | 15 · 30 · 45 分钟（默认 15 分钟），或每次 +15 至 90 分钟 |
 | 声音几分 | 线上首发固定「中」档；「竹间息」的 **疏 · 满** 两档正在推进试听定稿后放回首页 |
 
@@ -84,7 +84,7 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 `MaterialPool` 统一管理素材解码、并发去重与释放。解码后的 PCM 住在 JS 堆外，不能只看 `performance.memory`。
 
 - 基础五类素材（竹风、微风、山涧、主钟、古琴）在会话期间常驻，离开会话视图即释放约 **90MB PCM**。
-- 「一程」17 条新素材已接入按段驻留：段前预取（提前量 ≥ 110 s，覆盖流式渲染 lead 与交叉淡化），段尾淡出后立即释放；点声源事件类（鸟、滴水、虫鸣）导出为单声道，底类（近溪、空气底）保留立体声。
+- 「竹间息」17 条新素材已接入按段驻留：段前预取（提前量 ≥ 110 s，覆盖流式渲染 lead 与交叉淡化），段尾淡出后立即释放；点声源事件类（鸟、滴水、虫鸣）导出为单声道，底类（近溪、空气底）保留立体声。
 
 ### 声音来自真实录音
 
@@ -96,7 +96,7 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 
 ### 以手机外放为准
 
-主要的收听场景是夜里、手机外放。声音层验收统一以手机外放模拟（300 Hz 四阶高通 + 9 kHz 低通）为准，而不是以耳机为准。C++6 参考与一程自动验收脚本收在 [`tools/verify/`](tools/verify/README.md)（`run_reference.py`、`verify_journey.py`）。
+主要的收听场景是夜里、手机外放。声音层验收统一以手机外放模拟（300 Hz 四阶高通 + 9 kHz 低通）为准，而不是以耳机为准。C++6 参考与随处自动验收脚本收在 [`tools/verify/`](tools/verify/README.md)（`run_reference.py`、`verify_journey.py`）。
 
 ---
 
@@ -137,7 +137,7 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 2. 留白是材料，不是 bug。
 3. 声音是无常的隐喻：升起 → 安住 → 消散。
 
-> Endel 帮你完成任务，**一程帮你忘掉任务**。
+> Endel 帮你完成任务，**随处帮你忘掉任务**。
 
 不做 streak，不做 minutes this week，不做 achievement。
 
@@ -162,12 +162,12 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 | 竹间息 · 原型与素材 | 17 条新素材筛选与导出（全站 9.62 MB）；三段 / 六段、琴 C 编排（含归途余波）第 8 批试听定稿 | ✅ 2026-11 |
 | 竹间息 · 引擎与界面上线 | `stage.ts` / `plan.ts` / `composer.ts` / `SampleEngine.ts` 移植、按段驻留、盲听与三档自动验收对齐、首页与六段/三段双语 UI 上线 | ✅ 2026-12 |
 | 真机验收 | Android 手机外放 + 锁屏播放验证通过 | ✅ 2026-12 |
-| 品牌升格与播放加固 | 总品牌切换「一程 One Journey」、首页预留「雪里风」栏位、计时对齐音频时钟、首播声醒、iOS 音频会话与 PWA 静默更新 | ✅ 2026-12 |
+| 品牌升格与播放加固 | 总品牌切换「随处 Wherever」、首页预留「雪里风」栏位、计时对齐音频时钟、首播声醒、iOS 音频会话与 PWA 静默更新 | ✅ 2026-12 |
 | 时长改版与入山提速 | 时长改为 15/30/45 +「+15」至 90 分钟（取消短档）；入山风水至多 116 s 升完（≤ 68 s 达标）；长程测试扩至 45/90 分钟（157 项） | ✅ 2026-12 |
 | 疏 · 满回归与新卷研发 | 「竹间息」疏 · 满试听定稿回归；「雪里风」选材与自录真言原型；沙中城 / 云中阶 / 竹间息远诵设计稿已立项；完成全球竞品分析与「东方禅意 × 自生成」定位梳理 | 🌿 进行中 |
 | Sprint 2 · 3 · 5 | 响应式输入、禅式扩展、个性化 | ✖ 关闭 |
 
-**第一场景「竹间息（Bamboo Breath）」已作为线上默认版本运行**（构思见 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)，整体演进规划见 [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md)）。
+**第一场景「竹间息（Bamboo Breath）」已作为线上默认版本运行**（构思见 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md)，整体演进规划见 [docs/SUICHU_PLAN.md](docs/SUICHU_PLAN.md)）。
 
 在线地址后加 `?engine=v1` 仍可回到 MVP 时期的合成引擎，作对比用。
 
@@ -178,7 +178,7 @@ v2 引擎默认用 `OfflineAudioContext` 分段预渲染，再由实时线程播
 | 文档 | 内容 |
 |---|---|
 | 🌐 [README_EN.md](README_EN.md) | 英文版 README |
-| 🏛️ [docs/YICHENG_PLAN.md](docs/YICHENG_PLAN.md) | **一程（One Journey）项目升格与整体演进规划（现行总纲）** |
+| 🏛️ [docs/SUICHU_PLAN.md](docs/SUICHU_PLAN.md) | **随处（Wherever）项目升格与整体演进规划（现行总纲）** |
 | 🧭 [docs/JOURNEY_SPEC.md](docs/JOURNEY_SPEC.md) · [DURATION_PRESETS_SPEC.md](docs/DURATION_PRESETS_SPEC.md) | 第一场景「竹间息」构思约束与 15–90 分钟时长选择器规格 |
 | 📿 [docs/BAMBOO_CHANT_SPEC.md](docs/BAMBOO_CHANT_SPEC.md) | 「竹间息」闻钟段《药草喻》远诵方案（Q3 单次破例，待录音） |
 | 🏔️ [docs/KAILASH_SPEC.md](docs/KAILASH_SPEC.md) · [KAILASH_SOURCING.md](docs/KAILASH_SOURCING.md) | 第二场景「雪里风」：冈仁波齐转山声景设计稿（v0.3）与选材表 |
@@ -218,21 +218,21 @@ zenscape/
   CREDITS.md                     ← 声音素材来源与授权
   APP_SPEC.md · SOUND_SPEC.md · TASKS.md
                                  ← MVP 历史档案
-  docs/                          ← 一程构思、路线图与历史规格
-  tools/verify/                  ← C++6 参考渲染与一程声音层验收工具
+  docs/                          ← 随处构思、路线图与历史规格
+  tools/verify/                  ← C++6 参考渲染与随处声音层验收工具
   .github/workflows/deploy.yml   ← 构建、测试、lint、自动部署与线上校验
   app/
     public/audio/v2/             ← 22 条录音素材 + soundscape.json（含署名）
     scripts/check-precache.mjs   ← 构建时检查全部音频进入预缓存
     src/
       audio/
-        engine.ts                ← 默认 v2（一程）；?engine=v1 回到合成版
+        engine.ts                ← 默认 v2（随处）；?engine=v1 回到合成版
         nowPlaying.ts            ← 系统媒体卡片
         v2/
           stage.ts               ← 六段 / 三段定义与包络
           plan.ts                ← 会话乐谱、新层压底、驻留窗口与门槛
           plan.test.ts           ← 多时长 × 多种子段落与门槛测试
-          preset.ts              ← 一程定稿预设
+          preset.ts              ← 随处定稿预设
           composer.ts            ← 按段句型与归途余波的古琴编排
           space.ts               ← 大空间 / 远处空间
           SampleEngine.ts        ← 播放、离线与流式预渲染、按段驻留
