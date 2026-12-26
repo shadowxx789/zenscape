@@ -6,11 +6,11 @@
 
 随处 Wherever（曾用名一程 / 竹间息 BreezeScape）：生成式冥想声景 PWA。「一次会话，就是走一段路」，按随机种子写出整场不重复的「乐谱」，纯前端，无后端、无账号、无追踪。下设独立场景子项目：
 
-- **第一场景 · 竹间息 Bamboo Breath**（已上线，Android 真机锁屏已验）：竹、风、水、远鸟、滴水、近溪、钟、古琴等 22 条真实录音，写山中一日的时间流转。
-- **第二场景 · 雪里风 Wind in Snow**（冈仁波齐转山海拔叙事，选材与试听筹备中，首页先行预留栏位）。
+- **第一场景 · 竹间息 Bamboo Breath**（已上线，Android 真机锁屏已验）：22 条真实自然与器乐录音，写山中一日的时间流转。
+- **第二场景 · 雪里风 Wind in Snow** 及后续场景卷：见 [docs/SUICHU_PLAN.md](docs/SUICHU_PLAN.md) 与各场景 `docs/*_SPEC.md`。
 - 线上：https://shadowxx789.github.io/zenscape/（仓库与路径 `/zenscape/` 保持不变防断链）
 - 技术栈：React 19 + TypeScript 6 + Vite 8 + Web Audio API + vite-plugin-pwa；测试用 vitest。运行时依赖只有 React 与 three（按需加载动态背景）。
-- 所有代码在 `app/`，命令都在 `app/` 下执行。
+- 所有前端代码在 `app/`，命令都在 `app/` 下执行。现行进展与跨对话分工以 [docs/SUICHU_PLAN.md](docs/SUICHU_PLAN.md) 和 [README.md](README.md) 为准。
 
 ## 命令
 
@@ -18,49 +18,20 @@
 cd app
 npm install
 npm run dev      # 本地开发，地址带 /zenscape/ 前缀
-npm test         # 乐谱门槛与素材池测试（vitest，88 项）
+npm test         # vitest 乐谱门槛、组件与素材池测试
 npm run lint     # eslint
 npm run build    # tsc -b && vite build && check-precache，产物在 app/dist/
 ```
 
-交付前三项都要过：`rm -rf dist && npm run build && npm test && npm run lint`。
+交付前三项都要过：`rm -rf dist && npm run build && npm test && npm run lint`。声音层离线参考与验收脚本在 `tools/verify/`。
 
-## 目录
+## 仓库约定
 
-```
-app/
-  public/audio/v2/        22 条录音素材 mp3 + soundscape.json（含署名，改素材必须同步改这里和 CREDITS.md）
-  src/audio/engine.ts     选择发声引擎：默认 v2（随处）；?engine=v1 回到旧合成引擎（只作对比）
-  src/audio/v2/
-    stage.ts              随处六段 / 短程三段定义与包络
-    plan.ts               会话乐谱：纯函数，同一种子可复现；planIssues() 是门槛（最多筛选 48 次）
-    plan.test.ts          门槛测试：多时长 × 多种子段落与疏密机制测试
-    preset.ts             随处定稿预设（线上固定中档）
-    composer.ts           古琴 C 编排：按段句型、换头合尾、归途余波
-    space.ts              大空间 / 远处空间脉冲响应
-    SampleEngine.ts       播放、离线 / 流式预渲染、按段驻留
-    material.ts           素材解码缓存、按段预取与卸载释放
-    bgTest.ts             ?bgtest=1 后台播放诊断
-  src/audio/AudioEngine.ts 等   v1 合成引擎，保留作对比，不再开发
-  src/components/SessionView.tsx 计时页：圆环、六段/三段阶段、无操作隐去（IDLE_MS）、结束淡出（ENDING_S）
-  src/components/ParticleCanvas.tsx 光斑与涟漪
-  src/i18n/               中英双语翻译、语言切换与轻提示
-  src/assets/             背景图（桌面 / 手机各一套，jpg + avif）
-  dev/                    手工测试页（频谱、接缝、运行时）
-tools/verify/             C++6 参考（run_reference.py）与竹间息验收脚本（verify_journey.py）
-docs/                     现行规划与规格（SUICHU_PLAN.md、JOURNEY_SPEC.md、KAILASH_SPEC.md、KAILASH_SOURCING.md）；其余多为历史档案
-APP_SPEC.md SOUND_SPEC.md TASKS.md   MVP 历史档案，不代表现状
-ab-demo/                  本地试听渲染（约 5 GB），gitignore，不要提交、不要删
-```
-
-现状与跨对话分工以 `docs/SUICHU_PLAN.md` 和 README 的「进展」一节为准。第一场景「竹间息」（≥10 分钟六段 / <10 分钟三段，规格见 `docs/JOURNEY_SPEC.md`）已于 2026-12 上线并通过 Android 真机锁屏验收；接下来分对话推进：前端品牌切换为「随处 Wherever / 竹间息 Bamboo Breath」并预留「雪里风 Wind in Snow」栏位、「竹间息」疏/满两档试听定稿回归，以及「雪里风」（`docs/KAILASH_SPEC.md`）试听研发。
-
-## 调试用 URL 参数
-
-- `?engine=v1` 旧合成引擎
-- `?render=stream`（默认）/ `?render=live` 渲染方式
-- `?bgtest=1` 手机后台 / 锁屏播放隔离测试
-- `?diag=1` 诊断面板
+- 改 `app/public/audio/v2/` 下的音频素材，必须同步更新 `soundscape.json` 与根目录 `CREDITS.md`。
+- `app/src/audio/AudioEngine.ts` 等 v1 合成引擎仅保留给 `?engine=v1` 作对比，不再开发；现行引擎在 `app/src/audio/v2/`。
+- 根目录 `APP_SPEC.md`、`SOUND_SPEC.md`、`TASKS.md` 及早期 `docs/` 为历史档案，不代表现状；现行总纲与规格看 `docs/SUICHU_PLAN.md` 及对应 `docs/*_SPEC.md`。
+- `ab-demo/` 为本地试听渲染（约 5 GB，gitignore），不要提交、不要删。
+- 调试 URL 参数：`?engine=v1`（旧合成引擎）、`?render=live`（实时渲染，默认 `stream` 流式预渲染）、`?bgtest=1`（后台播放隔离测试）、`?diag=1`（诊断面板）、`?motion=0|1|2|3`（覆盖动态背景强度）。
 
 ## 设计约束（改代码前先读）
 
@@ -86,17 +57,14 @@ ab-demo/                  本地试听渲染（约 5 GB），gitignore，不要�
 
 - 只有一个工作目录，不要再建第二个 worktree 长期使用。远端分支只有 `main` 和 `gh-pages`。
 - 提交信息沿用现有前缀：`feat(audio)`、`fix(ui)`、`fix(motion)`、`docs(journey)`、`test(audio)`、`refine`、`chore` 等。
-- **推送 `main` 仍要先得到 Eric 同意。**（2026-11-18 起）部署已自动化：合进 `main` 即上线，`.github/workflows/deploy.yml` 在 push 后自动跑——`app/` 下构建/测试/lint 全过，才在临时 worktree 检出 `origin/gh-pages` **只替换构建产物**（`git rm -r assets`，再 `cp -R app/dist/.` 覆盖；不要清空整个分支，`gh-pages` 上还有 `app/`、`audio/`、`docs/`、`icons/`、`.nojekyll`），提交 `deploy: <摘要> (main <sha>)` 推 `HEAD:gh-pages`，等 Pages `built` 后校验线上 `index.html` 资源哈希与 `dist/assets` 一致，不一致整run失败。产物与线上字节一致时跳过提交。
-- 部署状态看 `gh run list` / `gh run watch`。本地一键脚本（skill 里的 `deploy.sh`）只作 CI 挂掉时的应急回退，用前照旧要 Eric 同意。
+- **推送 `main` 仍要先得到 Eric 同意。** 合进 `main` 后由 `.github/workflows/deploy.yml` 自动完成构建、测试、lint，并增量替换 `gh-pages` 构建产物及校验线上资源哈希（`gh-pages` 另有非构建静态目录，不要清空整分支）；部署状态看 `gh run list` / `gh run watch`。
 - 手机上的 PWA 可能要关掉重开一两次才更新。
 
 ## 已知坑
 
 - `vite preview` 也会注册 Service Worker：重新构建后页面仍可能跑旧包。测量前先注销 SW、清缓存。
-- PWA 预缓存曾不含 `mp3`，离线开场无声——已修（`6998201`，已上线）：`app/vite.config.ts` 的 globPatterns 含 mp3 + json，`maximumFileSizeToCacheInBytes` 显式设 4 MiB（workbox 默认 2 MiB 会静默丢接近上限的文件，mp3 最大 1.6 MB），`npm run build` 末尾跑 `app/scripts/check-precache.mjs`——`dist/audio/v2` 下任何文件不在 `dist/sw.js` 里就构建失败。声称「离线可用」前看这条断言绿没绿。
 - 用 `sips` 生成的 AVIF 没有色彩标记，Chrome 下亮度约减半。用 ffmpeg libsvtav1 10-bit 并写明 bt709 / iec61966-2-1 色彩参数，再和 JPG 对比实际亮度。
 - 手机后台 / 锁屏的音频问题只在桌面验证过不算修好，要在真机上验。
-- 状态降级只靠透明度会回弹：`is-ending` 换成 `is-finished` 时过渡会把图层拉回 1。结束态要有自己的透明度规则。
 - 深色背景上极低透明度的径向渐变会出色带，在 OLED 上像脏雾；峰值 alpha 保持在约 0.05 以下。
 
 ## 通用纪律
